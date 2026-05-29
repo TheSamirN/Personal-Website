@@ -48,10 +48,10 @@ export default function Hero({ dark }) {
               className="font-mono text-xs tracking-[0.5em] uppercase text-muted-foreground stagger-item"
               style={{ animationDelay: "0.1s" }}
             >
-              Software Developer
+              Software Engineer · AI Builder
             </span>
             <h1
-              className="text-6xl md:text-8xl lg:text-9xl font-serif leading-[0.9] tracking-tighter stagger-item"
+              className="text-6xl md:text-8xl lg:text-9xl font-serif leading-[0.9] tracking-tighter stagger-item mt-8"
               style={{ animationDelay: "0.2s" }}
             >
               Building <br />
@@ -62,9 +62,9 @@ export default function Hero({ dark }) {
               className="max-w-md text-muted-foreground mt-12 leading-relaxed stagger-item"
               style={{ animationDelay: "0.3s" }}
             >
-              Building high-performance web applications with Angular, React,
-              Java, and Spring Boot. From front-end interfaces to backend
-              microservices.
+              A software engineer and AI builder. I design, build, and ship
+              AI-powered software end to end, turning raw ideas into working
+              products with LLMs, agents, and the right tools for the job.
             </p>
           </div>
         </div>

@@ -2,6 +2,12 @@
   "rewrites": [
     { "source": "/Memex", "destination": "/Memex/index.html" },
     { "source": "/Memex/", "destination": "/Memex/index.html" },
-    { "source": "/((?!Memex/).*)", "destination": "/index.html" }
+    { "source": "/home-splat", "destination": "/home-splat/index.html" },
+    { "source": "/home-splat/", "destination": "/home-splat/index.html" },
+    { "source": "/everything-they-said", "destination": "/everything-they-said/index.html" },
+    { "source": "/everything-they-said/", "destination": "/everything-they-said/index.html" },
+    { "source": "/local-first-agents", "destination": "/local-first-agents/index.html" },
+    { "source": "/local-first-agents/", "destination": "/local-first-agents/index.html" },
+    { "source": "/((?!Memex/|home-splat/|everything-they-said/|local-first-agents/).*)", "destination": "/index.html" }
   ]
 }

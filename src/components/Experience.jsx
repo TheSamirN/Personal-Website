@@ -1,18 +1,18 @@
 const timeline = [
   {
-    period: 'Jan 2023 — Present',
+    period: 'Jan 2023 - Present',
     role: 'Software Developer',
     company: 'Tangerine (owned by Scotiabank)',
     type: 'Full-Time',
   },
   {
-    period: 'Jun 2022 — Jan 2023',
+    period: 'Jun 2022 - Jan 2023',
     role: 'Quality Engineer',
     company: 'Tangerine (owned by Scotiabank)',
     type: 'Full-Time',
   },
   {
-    period: 'May 2021 — Aug 2021',
+    period: 'May 2021 - Aug 2021',
     role: 'Digital Forensic Investigator',
     company: 'Scotiabank',
     type: 'Internship',
@@ -24,7 +24,7 @@ export default function Experience() {
     <section className="py-32 px-8 md:px-16 bg-muted/30" id="experience">
       <div className="max-w-7xl mx-auto">
         <div className="mb-14">
-          <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">03 — Journey</span>
+          <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">02 - Journey</span>
           <h2 className="text-4xl md:text-5xl font-serif mt-4">Professional <br />Timeline</h2>
         </div>
         <div className="space-y-0">

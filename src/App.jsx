@@ -7,7 +7,7 @@ import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 export default function App() {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
@@ -18,9 +18,9 @@ export default function App() {
       <Navbar dark={dark} onToggleDark={() => setDark((d) => !d)} />
       <main>
         <Hero dark={dark} />
-        <About />
         <Projects dark={dark} />
         <Experience />
+        <About />
         <Contact dark={dark} />
       </main>
       <Footer />

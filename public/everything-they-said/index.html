@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Everything They Said - AI video compilation engine</title>
+    <meta name="description" content="An AI studio + Model Context Protocol server that finds podcast appearances on YouTube, mines transcripts for the best on-topic segments, and stitches them into a polished compilation - the engine behind the Everything They Said YouTube channel." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: hsl(0, 0%, 5%);
+        --fg: hsl(0, 0%, 95%);
+        --muted: hsl(0, 0%, 60%);
+        --border: rgba(255, 255, 255, 0.1);
+        --card: rgba(255, 255, 255, 0.025);
+        --red: #ff4d4d;
+        --amber: #fbbf24;
+        --violet: #8b5cf6;
+        --teal: #22d3ee;
+        --serif: 'Playfair Display', serif;
+        --sans: 'Inter', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-weight: 300; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+      a { color: inherit; text-decoration: none; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+      .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--muted); }
+      h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
+      code { font-family: var(--mono); font-size: 0.86em; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 5px; }
+
+      nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 50; backdrop-filter: blur(12px); background: rgba(13,13,13,0.6); border-bottom: 1px solid var(--border); }
+      nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .back { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+      .back:hover { color: var(--fg); }
+      .navlink { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; transition: all .3s; }
+      .navlink:hover { background: var(--fg); color: var(--bg); }
+
+      header { padding: 160px 0 60px; }
+      .eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+      .eyebrow .line { height: 1px; width: 48px; background: var(--border); }
+      h1 { font-size: clamp(44px, 8vw, 96px); letter-spacing: -0.02em; }
+      .lede { max-width: 700px; margin-top: 28px; font-size: clamp(17px, 2.2vw, 21px); color: rgba(255,255,255,0.82); }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+      .btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 14px 26px; border-radius: 999px; border: 1px solid var(--border); transition: all .3s var(--ease); display: inline-flex; align-items: center; gap: 10px; }
+      .btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+      .btn.primary:hover { transform: translateY(-2px); filter: brightness(1.05); }
+      .btn.ghost:hover { background: rgba(255,255,255,0.06); }
+
+      .cover { margin: 64px 0 0; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+      .cover img { width: 100%; display: block; }
+
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 56px; }
+      .stat { background: var(--bg); padding: 28px 24px; }
+      .stat .n { font-family: var(--serif); font-size: clamp(26px, 4vw, 38px); }
+      .stat .t { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+      @media (max-width: 720px){ .stats { grid-template-columns: repeat(2, 1fr); } }
+
+      section { padding: 90px 0; border-top: 1px solid var(--border); }
+      .sec-head { margin-bottom: 56px; }
+      .sec-head h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; }
+      .sec-head p { max-width: 660px; margin-top: 20px; color: var(--muted); }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+      @media (max-width: 860px){ .two-col { grid-template-columns: 1fr; gap: 32px; } }
+      p + p { margin-top: 18px; }
+      .muted { color: var(--muted); }
+
+      /* Workflow steps */
+      .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+      .fstep { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px 18px; position: relative; }
+      .fstep .num { font-family: var(--mono); font-size: 10px; color: var(--red); letter-spacing: 0.2em; }
+      .fstep h4 { font-family: var(--sans); font-weight: 600; font-size: 14px; margin: 12px 0 6px; }
+      .fstep p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .fstep .tool { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--teal); margin-top: 12px; display: block; }
+      @media (max-width: 860px){ .flow { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 540px){ .flow { grid-template-columns: 1fr; } }
+
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+      @media (max-width: 860px){ .grid2, .grid3 { grid-template-columns: 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+      .card h3 { font-family: var(--sans); font-weight: 600; font-size: 17px; margin-bottom: 10px; }
+      .card p { font-size: 14px; color: var(--muted); }
+      .card .k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 16px; display: block; }
+      .card ul { margin: 14px 0 0; padding-left: 18px; }
+      .card li { font-size: 13.5px; color: var(--muted); margin-bottom: 7px; }
+
+      /* Output gallery */
+      .gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .gallery figure { position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; }
+      .gallery img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.25); transition: transform .6s var(--ease), filter .6s; }
+      .gallery figure:hover img { transform: scale(1.05); filter: grayscale(0); }
+      .gallery figcaption { position: absolute; left: 0; bottom: 0; right: 0; padding: 22px 12px 9px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.08em; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.85)); }
+      @media (max-width: 860px){ .gallery { grid-template-columns: 1fr 1fr; } }
+
+      .previews { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 18px; }
+      .previews .pv { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: #000; position: relative; }
+      .previews video { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+      .previews .cap { position: absolute; top: 12px; left: 12px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.85); background: rgba(0,0,0,0.5); padding: 5px 10px; border-radius: 999px; }
+      @media (max-width: 720px){ .previews { grid-template-columns: 1fr; } }
+
+      .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; padding: 9px 15px; border: 1px solid var(--border); border-radius: 999px; color: rgba(255,255,255,0.8); background: var(--card); }
+
+      .grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+      @media (max-width: 860px){ .grid4 { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 540px){ .grid4 { grid-template-columns: 1fr; } }
+      .param { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; }
+      .param .k { font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 12px; }
+      .param .v { font-family: var(--serif); font-size: 22px; line-height: 1.2; }
+      .param small { display: block; color: var(--muted); font-size: 12px; margin-top: 8px; font-family: var(--sans); }
+
+      /* Verification filmstrip */
+      .strip { display: flex; gap: 10px; align-items: stretch; overflow-x: auto; padding-bottom: 8px; }
+      .frame { position: relative; flex: 1 1 0; min-width: 140px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+      .frame img { width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16/9; display: block; }
+      .frame .badge { position: absolute; top: 8px; left: 8px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; padding: 4px 8px; border-radius: 999px; background: rgba(16,185,129,0.92); color: #04150f; font-weight: 500; }
+      .frame .conf { position: absolute; left: 8px; right: 8px; bottom: 8px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.18); }
+      .frame .conf span { display: block; height: 100%; border-radius: 999px; background: #10b981; }
+      .frame.verdict { flex: 0 0 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.07); text-align: center; padding: 14px; }
+      .frame.verdict .v { font-family: var(--serif); font-size: 22px; color: #34d399; }
+      .frame.verdict .s { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: var(--muted); }
+      .strip-note { font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.04em; margin-top: 16px; }
+
+      footer { border-top: 1px solid var(--border); padding: 60px 0; }
+      footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+
+      .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+      .fade.in { opacity: 1; transform: none; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">AI / Creative Tooling · Solo Build · 2025</span>
+        </div>
+        <h1>Everything<br />They Said</h1>
+        <p class="lede">
+          An AI video studio and <strong>Model Context Protocol server</strong> that finds someone's podcast
+          appearances on YouTube, mines the transcripts for their best on-topic moments, and stitches them into a
+          single polished compilation - all driven by an agent that runs the whole pipeline end to end.
+          It's the engine behind a live YouTube channel.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://www.youtube.com/@EverythingTheySaid" target="_blank" rel="noopener noreferrer">▶ Watch the channel</a>
+          <a class="btn ghost" href="#workflow">How the agent works ↓</a>
+        </div>
+
+        <div class="cover">
+          <img src="/everything-they-said-cover.jpg" alt="A grid of compilation frames from the Everything They Said channel" />
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n">6</div><div class="t">MCP tools</div></div>
+          <div class="stat"><div class="n">Transcript<br>-first</div><div class="t">Never downloads full videos</div></div>
+          <div class="stat"><div class="n">−14 LUFS</div><div class="t">Broadcast audio</div></div>
+          <div class="stat"><div class="n">h264_nvenc</div><div class="t">GPU encode</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">01 - The idea</span>
+          <h2>Tell an agent who and what. Get a video.</h2>
+        </div>
+        <div>
+          <p>
+            "Compile clips of Dario Amodei talking about software engineering." From that one sentence, the agent
+            searches YouTube for real interviews, reads their transcripts, proposes a clip plan for approval,
+            downloads only the exact ranges it needs, and renders a broadcast-ready cut.
+          </p>
+          <p class="muted">
+            The hard part isn't the AI - it's everything around it: never wasting bandwidth on full videos,
+            keeping audio levels and resolutions consistent across sources, and making sure the person on screen
+            is actually the right person. This project is the plumbing that makes a one-line prompt produce a
+            publishable video.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - The agent workflow</span>
+          <h2>A transcript-first pipeline.</h2>
+          <p>Exposed to Claude as an MCP server over stdio. The agent reads transcripts to find the good parts, then downloads only those ranges - faster, cheaper, and every clip arrives pre-cut.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num">01</span><h4>Search</h4><p>Runs multiple query variants, dedupes, and ranks interviews by views, subs, and duration.</p><span class="tool">yt-dlp · search</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Read transcripts</h4><p>Pulls timestamped transcripts and finds the strongest on-topic segments.</p><span class="tool">transcript api</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Plan + approve</h4><p>Presents a quoted, timestamped clip plan and waits for explicit human sign-off.</p><span class="tool">approval gate</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Clip ranges</h4><p>Downloads only the approved time ranges - never the full source video.</p><span class="tool">yt-dlp · range</span></div>
+          <div class="fstep"><span class="num">05</span><h4>Stitch</h4><p>Normalizes and concatenates clips into one finished, ordered compilation.</p><span class="tool">ffmpeg · concat</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modes">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - Two ways to build</span>
+          <h2>Creative mode &amp; precise mode.</h2>
+          <p>Same engine, two editorial strategies - pick the one that fits the story you're telling.</p>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <span class="k" style="color:var(--violet);">Creative mode</span>
+            <h3>Narrative-driven</h3>
+            <p>Google Gemini drafts a narrative script from the cached transcripts, choosing and sequencing segments to build a flowing argument across many appearances - core opinion, supporting points, strong close.</p>
+          </div>
+          <div class="card">
+            <span class="k" style="color:var(--amber);">Precise mode</span>
+            <h3>Word-level surgery</h3>
+            <p>Surgical word-by-word extraction across multiple videos to construct exact sentences in a "ransom-note" style - assembling a line that was never said in one place, from words that were each really said.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="output">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - Real output</span>
+          <h2>Published compilations.</h2>
+          <p>Frames from real cuts produced by the engine and published to the channel - across comedians, founders, chefs, and AI researchers. Source captions are baked in during the render.</p>
+        </div>
+
+        <div class="previews">
+          <div class="pv"><span class="cap">Andrew Schulz · Full Evolution</span><video src="/everything-they-said/preview/schulz.mp4" autoplay muted loop playsinline></video></div>
+          <div class="pv"><span class="cap">Anthony Bourdain · Middle East</span><video src="/everything-they-said/preview/bourdain.mp4" autoplay muted loop playsinline></video></div>
+        </div>
+
+        <div class="gallery" style="margin-top:18px;">
+          <figure><img src="/everything-they-said/thumbs/schulz.jpg" alt="Andrew Schulz compilation" loading="lazy"/><figcaption>Andrew Schulz · on Trump</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/dario.jpg" alt="Dario Amodei compilation" loading="lazy"/><figcaption>Dario Amodei · AI &amp; jobs</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/elon.jpg" alt="Elon Musk compilation" loading="lazy"/><figcaption>Elon Musk · Cybercab</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/altman.jpg" alt="Sam Altman compilation" loading="lazy"/><figcaption>Sam Altman · AGI</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/mrbeast.jpg" alt="MrBeast compilation" loading="lazy"/><figcaption>MrBeast · YouTube</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/thiel.jpg" alt="Peter Thiel compilation" loading="lazy"/><figcaption>Peter Thiel · on China</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/hotz.jpg" alt="George Hotz compilation" loading="lazy"/><figcaption>George Hotz · self-driving</figcaption></figure>
+          <figure><img src="/everything-they-said/thumbs/bourdain.jpg" alt="Anthony Bourdain compilation" loading="lazy"/><figcaption>Anthony Bourdain · food</figcaption></figure>
+        </div>
+        <div class="cta-row" style="margin-top:36px;">
+          <a class="btn primary" href="https://www.youtube.com/@EverythingTheySaid" target="_blank" rel="noopener noreferrer">▶ Watch on YouTube - @EverythingTheySaid</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - The render pipeline</span>
+          <h2>Where the polish comes from.</h2>
+          <p>Raw clips from a dozen channels look nothing alike. The pipeline makes them feel like one video.</p>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <span class="k" style="color:var(--teal);">Transcription</span>
+            <h3>OpenAI Whisper</h3>
+            <p>High-accuracy local transcription when captions are missing or unreliable, so segment selection always works off real text.</p>
+          </div>
+          <div class="card">
+            <span class="k" style="color:var(--amber);">Audio</span>
+            <h3>Loudnorm @ −14 LUFS</h3>
+            <p>Every clip leveled to the broadcast / streaming standard so volume never jumps between sources.</p>
+          </div>
+          <div class="card">
+            <span class="k" style="color:var(--violet);">Video</span>
+            <h3>NVENC + normalize</h3>
+            <p>GPU-accelerated <code>h264_nvenc</code> encode with resolution normalization across 1080p / 360p sources to prevent A/V drift on concat.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">06 - Face verification</span>
+          <h2>Is it actually them?</h2>
+          <p>Podcasts are full of multiple guests, re-uploads, and reaction overlays. Before a clip is allowed into a compilation of "Person X," a dedicated MCP tool proves that Person X is actually on screen - so a Dario Amodei cut never accidentally features the host sitting across from him.</p>
+        </div>
+
+        <div class="strip">
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f0.jpg" alt="sampled frame 1"/><div class="conf"><span style="width:88%"></span></div></div>
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f1.jpg" alt="sampled frame 2"/><div class="conf"><span style="width:81%"></span></div></div>
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f2.jpg" alt="sampled frame 3"/><div class="conf"><span style="width:92%"></span></div></div>
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f3.jpg" alt="sampled frame 4"/><div class="conf"><span style="width:76%"></span></div></div>
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f4.jpg" alt="sampled frame 5"/><div class="conf"><span style="width:85%"></span></div></div>
+          <div class="frame"><span class="badge">✓ MATCH</span><img src="/everything-they-said/verify/f5.jpg" alt="sampled frame 6"/><div class="conf"><span style="width:90%"></span></div></div>
+          <div class="frame verdict"><div class="v">CONFIRMED</div><div class="s">8/8 frames<br/>≥ 5 needed</div></div>
+        </div>
+        <p class="strip-note">↑ Frames sampled evenly across the clip (first/last 5% skipped). Each face is matched against the subject's reference embeddings; a majority must clear the bar before the clip is accepted.</p>
+
+        <div class="grid4" style="margin-top:48px;">
+          <div class="param"><span class="k">Model</span><div class="v">InsightFace<br/>buffalo_l</div><small>GPU embeddings via CUDA, CPU fallback. Loaded once and kept warm.</small></div>
+          <div class="param"><span class="k">Per-face match</span><div class="v">cosine ≥ 0.40</div><small>Each detected face's embedding compared to every reference embedding.</small></div>
+          <div class="param"><span class="k">Sampling</span><div class="v">8 frames</div><small>Evenly spaced across the clip, skipping the first and last 5%.</small></div>
+          <div class="param"><span class="k">Verdict</span><div class="v">≥ 60% → ✓</div><small>CONFIRMED, else UNCERTAIN (some matches) or NOT_FOUND (none).</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify-how">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">How it decides</span>
+          <h2>Reference embeddings, frame by frame.</h2>
+          <p>The check runs as a warm-model HTTP service: InsightFace's <code>buffalo_l</code> loads once on startup and stays resident, so verifying hundreds of candidate clips never pays the model-load cost twice.</p>
+        </div>
+        <div class="flow" style="grid-template-columns:repeat(4,1fr);">
+          <div class="fstep"><span class="num">01</span><h4>Reference set</h4><p>Reads every photo in <code>references/&lt;person&gt;/</code>, detects the largest face in each, and stores its embedding.</p><span class="tool">multi-image</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Sample the clip</h4><p>Pulls 8 evenly-spaced frames and detects every face present in each one.</p><span class="tool">detect all faces</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Cosine match</h4><p>Each face is scored against all reference embeddings; the best similarity wins, short-circuiting on a strong hit.</p><span class="tool">≥ 0.40</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Vote + early-exit</h4><p>Stops the moment enough frames match (CONFIRMED) - or that it's mathematically impossible (NOT_FOUND).</p><span class="tool">majority vote</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="hard">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">07 - Hard problems</span>
+            <h2>The messy real-world edge cases.</h2>
+          </div>
+          <p class="muted">The difference between a demo and a channel is the long tail of failures. A few more that took real engineering to kill:</p>
+          <div class="card" style="margin-top:24px;">
+            <span class="k" style="color:var(--red);">Throughput</span>
+            <h3>Keeping the GPU fed</h3>
+            <p>Loading a face model per clip would dominate runtime, so verification lives behind a long-running server that holds the model in memory and answers over HTTP.</p>
+          </div>
+        </div>
+        <div class="grid2" style="grid-template-columns:1fr;">
+          <div class="card"><h3>Unicode filename breakage</h3><p class="muted">YouTube titles with emoji and non-ASCII characters broke JSON encoding through the MCP tools - fixed with a fuzzy path resolver.</p></div>
+          <div class="card"><h3>Resolution mismatch</h3><p class="muted">Mixing 1080p and 360p sources caused warps and drift - solved with explicit resolution normalization before concat.</p></div>
+          <div class="card"><h3>A/V sync drift</h3><p class="muted">Concatenating variable-framerate clips desynced audio - fixed by re-encoding to a common timebase.</p></div>
+          <div class="card"><h3>Transcript rate limits</h3><p class="muted">Concurrent transcript fetches got throttled - serialized behind a sequential semaphore.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">08 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">Python</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">MCP (Model Context Protocol)</span>
+          <span class="chip">Anthropic Claude</span>
+          <span class="chip">Anthropic Skills</span>
+          <span class="chip">Google Gemini</span>
+          <span class="chip">OpenAI Whisper</span>
+          <span class="chip">yt-dlp</span>
+          <span class="chip">FFmpeg</span>
+          <span class="chip">h264_nvenc (CUDA)</span>
+          <span class="chip">face recognition</span>
+          <span class="chip">Vanilla JS UI</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <a class="back" href="https://www.youtube.com/@EverythingTheySaid" target="_blank" rel="noopener noreferrer">@EverythingTheySaid ↗</a>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Home Splat - Phone capture to walkable 3D, fully local</title>
+    <meta name="description" content="A fully offline web app that turns ~60 seconds of phone video of a room into a navigable 3D Gaussian Splat - running entirely on a consumer GPU. No cloud, no accounts, no API keys." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: hsl(0, 0%, 5%);
+        --fg: hsl(0, 0%, 95%);
+        --muted: hsl(0, 0%, 60%);
+        --border: rgba(255, 255, 255, 0.1);
+        --card: rgba(255, 255, 255, 0.025);
+        --teal: #22d3ee;
+        --violet: #8b5cf6;
+        --pink: #f472b6;
+        --amber: #fbbf24;
+        --serif: 'Playfair Display', serif;
+        --sans: 'Inter', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--sans);
+        font-weight: 300;
+        line-height: 1.7;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      a { color: inherit; text-decoration: none; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+      .label {
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
+
+      /* Nav */
+      nav {
+        position: fixed; top: 0; left: 0; width: 100%; z-index: 50;
+        backdrop-filter: blur(12px);
+        background: rgba(13, 13, 13, 0.6);
+        border-bottom: 1px solid var(--border);
+      }
+      nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .back { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+      .back:hover { color: var(--fg); }
+      .navlink { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; transition: all .3s; }
+      .navlink:hover { background: var(--fg); color: var(--bg); }
+
+      /* Hero */
+      header { padding: 160px 0 60px; }
+      .eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+      .eyebrow .line { height: 1px; width: 48px; background: var(--border); }
+      h1 { font-size: clamp(48px, 9vw, 104px); letter-spacing: -0.02em; }
+      .lede { max-width: 680px; margin-top: 28px; font-size: clamp(17px, 2.2vw, 21px); color: rgba(255,255,255,0.82); }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+      .btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 14px 26px; border-radius: 999px; border: 1px solid var(--border); transition: all .3s var(--ease); display: inline-flex; align-items: center; gap: 10px; }
+      .btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+      .btn.primary:hover { transform: translateY(-2px); }
+      .btn.ghost:hover { background: rgba(255,255,255,0.06); }
+
+      .cover { margin: 64px 0 0; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+      .cover img { width: 100%; display: block; }
+
+      /* Stat strip */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 56px; }
+      .stat { background: var(--bg); padding: 28px 24px; }
+      .stat .n { font-family: var(--serif); font-size: clamp(28px, 4vw, 40px); }
+      .stat .t { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+      @media (max-width: 720px){ .stats { grid-template-columns: repeat(2, 1fr); } }
+
+      /* Sections */
+      section { padding: 90px 0; border-top: 1px solid var(--border); }
+      .sec-head { margin-bottom: 56px; }
+      .sec-head h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; }
+      .sec-head p { max-width: 640px; margin-top: 20px; color: var(--muted); }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+      @media (max-width: 860px){ .two-col { grid-template-columns: 1fr; gap: 32px; } }
+      p + p { margin-top: 18px; }
+      .muted { color: var(--muted); }
+
+      /* Pipeline diagram */
+      .pipe { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin-top: 16px; }
+      .pstep { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px 18px; margin: 0 8px; text-align: center; }
+      .pstep .ico { width: 44px; height: 44px; margin: 0 auto 14px; }
+      .pstep h4 { font-family: var(--sans); font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+      .pstep p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      .pstep .tool { font-family: var(--mono); font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--teal); margin-top: 10px; display: block; }
+      .pipe-arrow { display: none; }
+      @media (max-width: 860px){
+        .pipe { grid-template-columns: 1fr; gap: 14px; }
+        .pstep { margin: 0; }
+      }
+
+      /* Cards / lists */
+      .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+      @media (max-width: 860px){ .grid3 { grid-template-columns: 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; }
+      .card h3 { font-family: var(--sans); font-weight: 600; font-size: 16px; margin-bottom: 10px; }
+      .card p { font-size: 14px; color: var(--muted); }
+      .card .k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violet); margin-bottom: 16px; display: block; }
+
+      .stack { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em; padding: 9px 15px; border: 1px solid var(--border); border-radius: 999px; color: rgba(255,255,255,0.8); background: var(--card); }
+
+      /* Frame gallery */
+      .frames { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 12px; }
+      .frames figure { border: 1px solid var(--border); border-radius: 12px; overflow: hidden; aspect-ratio: 4/3; }
+      .frames img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.2); transition: transform .6s var(--ease), filter .6s; }
+      .frames figure:hover img { transform: scale(1.06); filter: grayscale(0); }
+      @media (max-width: 720px){ .frames { grid-template-columns: repeat(2, 1fr); } }
+
+      /* Timing chart */
+      .bars { margin-top: 12px; display: flex; flex-direction: column; gap: 22px; }
+      .bar-row { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: center; }
+      .bar-row .nm { font-family: var(--mono); font-size: 12px; color: rgba(255,255,255,0.85); }
+      .bar-row .nm small { display:block; color: var(--muted); font-size: 10px; letter-spacing: 0.1em; margin-top: 4px; }
+      .track { position: relative; height: 16px; background: rgba(255,255,255,0.05); border-radius: 999px; }
+      .fill { position: absolute; top: 0; height: 100%; border-radius: 999px; }
+      .axis { display:flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 18px; padding-left: 180px; letter-spacing: 0.1em; }
+      @media (max-width: 720px){ .bar-row { grid-template-columns: 1fr; gap: 8px; } .axis { padding-left: 0; } }
+
+      .checklist { list-style: none; }
+      .checklist li { padding: 14px 0; border-bottom: 1px solid var(--border); display: flex; gap: 14px; font-size: 15px; }
+      .checklist li:last-child { border-bottom: none; }
+      .checklist .mk { color: var(--teal); font-family: var(--mono); flex: none; }
+      .checklist .no { color: var(--muted); }
+
+      footer { border-top: 1px solid var(--border); padding: 60px 0; }
+      footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+
+      .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+      .fade.in { opacity: 1; transform: none; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">3D / Computer Vision · Solo Build · 2025</span>
+        </div>
+        <h1>Home&nbsp;Splat</h1>
+        <p class="lede">
+          A fully offline web app that turns about <strong>60 seconds of phone video</strong> of a room into a
+          navigable <strong>3D Gaussian Splat</strong> you can fly around in the browser - running entirely on
+          your own GPU. No cloud. No accounts. No API keys.
+        </p>
+        <div class="cta-row">
+          <a class="btn ghost" href="#pipeline">See how it works ↓</a>
+          <a class="btn ghost" href="#stack">Tech stack</a>
+        </div>
+
+        <div class="cover">
+          <img src="/home-splat-cover.png" alt="Depth-colored 3D Gaussian Splat point cloud of a scanned room" />
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n">~60s</div><div class="t">Phone video in</div></div>
+          <div class="stat"><div class="n">8&nbsp;GB</div><div class="t">RTX 3070 mobile</div></div>
+          <div class="stat"><div class="n">1M</div><div class="t">Gaussian splats</div></div>
+          <div class="stat"><div class="n">100%</div><div class="t">Local · offline</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">01 - The idea</span>
+          <h2>Casual capture, walkable result.</h2>
+        </div>
+        <div>
+          <p>
+            3D Gaussian Splatting produces photoreal, free-fly scenes - but the usual path runs through cloud
+            services, accounts, and uploads of the inside of your home. Home Splat proves the whole round-trip
+            can happen <strong>on a single consumer laptop</strong>, with nothing leaving the machine.
+          </p>
+          <p class="muted">
+            Point your phone, walk a room for a minute, drop the video in the browser. A few minutes later you're
+            orbiting a 3D reconstruction of that exact room - generated locally on an 8&nbsp;GB mobile GPU, the kind
+            of hardware most people already own.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - The pipeline</span>
+          <h2>Five stages, one background job.</h2>
+          <p>A single upload kicks off an in-process pipeline. No queue, no Redis - just FastAPI background tasks orchestrating three CUDA binaries and publishing a splat at the end.</p>
+        </div>
+        <div class="pipe">
+          <div class="pstep">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.4"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10" y1="5" x2="14" y2="5"/></svg>
+            <h4>Capture</h4>
+            <p>~60s walkthrough video or 50-200 phone stills.</p>
+            <span class="tool">Phone</span>
+          </div>
+          <div class="pstep">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--teal)" stroke-width="1.4"><polygon points="5,3 19,12 5,21"/></svg>
+            <h4>Extract frames</h4>
+            <p>Video sampled to frames at a fixed FPS, capped for SfM.</p>
+            <span class="tool">FFmpeg</span>
+          </div>
+          <div class="pstep">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="1.4"><circle cx="7" cy="7" r="2"/><circle cx="17" cy="9" r="2"/><circle cx="12" cy="17" r="2"/><path d="M8.5 8L15.5 8.5M9 9L11 15M15 11L13 15.5"/></svg>
+            <h4>Pose estimate</h4>
+            <p>Structure-from-motion recovers camera positions &amp; a sparse model.</p>
+            <span class="tool">COLMAP · CUDA</span>
+          </div>
+          <div class="pstep">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="1.4"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="14" r="4"/><circle cx="6" cy="16" r="1.5"/></svg>
+            <h4>Train splat</h4>
+            <p>MCMC training to a capped 1M splats, tuned for 8&nbsp;GB VRAM.</p>
+            <span class="tool">Brush · CUDA</span>
+          </div>
+          <div class="pstep">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="1.4"><path d="M3 12s3-7 9-7 9 7 9 7-3 7-9 7-9-7-9-7z"/><circle cx="12" cy="12" r="2.5"/></svg>
+            <h4>Fly around</h4>
+            <p>Resulting <code>.ply</code> streamed into a browser splat viewer with orbit controls.</p>
+            <span class="tool">PlayCanvas</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="real">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - Real input</span>
+          <h2>From a real one-minute scan.</h2>
+          <p>A genuine capture set - 200 phone frames of a single room - feeding the local pipeline. Exposure and focus locked, slow perimeter walk, two heights.</p>
+        </div>
+        <div class="frames">
+          <figure><img src="/home-splat/frames/frame1.jpg" alt="Phone capture frame 1" loading="lazy"/></figure>
+          <figure><img src="/home-splat/frames/frame2.jpg" alt="Phone capture frame 2" loading="lazy"/></figure>
+          <figure><img src="/home-splat/frames/frame3.jpg" alt="Phone capture frame 3" loading="lazy"/></figure>
+          <figure><img src="/home-splat/frames/frame4.jpg" alt="Phone capture frame 4" loading="lazy"/></figure>
+          <figure><img src="/home-splat/frames/frame5.jpg" alt="Phone capture frame 5" loading="lazy"/></figure>
+        </div>
+        <p class="muted" style="margin-top:20px; font-size:13px; font-family:var(--mono); letter-spacing:0.05em;">200 frames → COLMAP sparse model → Brush 3DGS → ~38k-1M point reconstruction</p>
+      </div>
+    </section>
+
+    <section id="arch">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - Architecture</span>
+          <h2>Deliberately boring infrastructure.</h2>
+          <p>Single user, single machine. The hard parts are the GPU binaries - everything around them is kept as simple as possible on purpose.</p>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <span class="k">Frontend</span>
+            <h3>React + Vite + TypeScript</h3>
+            <p>An uploader, a job poller driving a small client-side state machine, and a PlayCanvas Gaussian-Splat viewer with orbit controls - all proxied to the local API through Vite.</p>
+          </div>
+          <div class="card">
+            <span class="k">Backend</span>
+            <h3>FastAPI + file-based jobs</h3>
+            <p>No database, no queue, no Redis. Job state is a <code>status.json</code> on disk per job; the pipeline runs as an in-process background task and writes a timestamped per-job log.</p>
+          </div>
+          <div class="card">
+            <span class="k">Compute</span>
+            <h3>Three CUDA binaries</h3>
+            <p>FFmpeg, COLMAP, and Brush are driven as subprocesses. CUDA runtimes ship inside the COLMAP and Brush builds - no separate CUDA Toolkit install required.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="timing">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - Performance</span>
+          <h2>~15-30 minutes, end to end.</h2>
+          <p>Measured on an RTX 3070 Laptop (8&nbsp;GB) for a single room - roughly 80 photos or 60 seconds of video. The splat trainer is capped at 1M splats and 15k steps to stay inside VRAM.</p>
+        </div>
+        <div class="bars">
+          <div class="bar-row">
+            <div class="nm">Frame extract<small>FFMPEG</small></div>
+            <div class="track"><div class="fill" style="left:0%; width:2%; background:var(--teal);"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="nm">COLMAP<small>POSE ESTIMATION</small></div>
+            <div class="track"><div class="fill" style="left:0%; width:33%; background:linear-gradient(90deg,var(--teal),var(--violet));"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="nm">Brush training<small>15K STEPS · 1M CAP</small></div>
+            <div class="track"><div class="fill" style="left:13%; width:67%; background:linear-gradient(90deg,var(--violet),var(--amber));"></div></div>
+          </div>
+        </div>
+        <div class="axis"><span>0 min</span><span>10 min</span><span>20 min</span><span>30 min</span></div>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">06 - Engineering calls</span>
+            <h2>What's intentionally <em>not</em> here.</h2>
+          </div>
+          <p class="muted">Scope discipline was the whole point - prove the round-trip works on consumer hardware before building a product around it. Every omission below was a decision, not an oversight.</p>
+        </div>
+        <ul class="checklist">
+          <li><span class="mk">✕</span><span class="no">Docker, Postgres, Redis, queues - single-machine, file-based state instead.</span></li>
+          <li><span class="mk">✕</span><span class="no">Auth - it's a local app bound to <code>127.0.0.1</code>.</span></li>
+          <li><span class="mk">✕</span><span class="no">Cloud GPUs - the entire point is your own hardware.</span></li>
+          <li><span class="mk">✓</span><span>Brush over Nerfstudio - one <code>.exe</code> vs. CUDA-toolkit install hell.</span></li>
+          <li><span class="mk">✓</span><span>Architected for swap-out: COLMAP→GLOMAP, PLY→SOG compression.</span></li>
+          <li><span class="mk">✓</span><span>A documented capture playbook - AE/AF lock, walk speed, mirror avoidance.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">07 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">React</span>
+          <span class="chip">Vite</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">PlayCanvas (3DGS)</span>
+          <span class="chip">Python 3.11</span>
+          <span class="chip">FastAPI</span>
+          <span class="chip">Uvicorn</span>
+          <span class="chip">COLMAP</span>
+          <span class="chip">Brush</span>
+          <span class="chip">FFmpeg</span>
+          <span class="chip">CUDA</span>
+          <span class="chip">pytest</span>
+          <span class="chip">PowerShell</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">Home Splat · Local 3D Gaussian Splat MVP · 2025</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

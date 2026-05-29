@@ -1,5 +1,29 @@
 const projects = [
   {
+    category: 'Live Streaming',
+    title: 'wstreams',
+    description: 'The first live video interaction platform for streamers. Viewers record short video clips in-browser, streamers moderate them in a real-time dashboard, and play them on stream through OBS - auto-edited with the viewer’s name, message, and branding.',
+    image: '/wstreams-logo.png',
+    reversed: false,
+    link: '//wstreams.gg',
+    external: true,
+    noGrayscale: true,
+    contain: true,
+    mobileLogo: '/wstreams-icon.png',
+    mobileLogoLeft: '/twitch-logo.svg',
+  },
+  {
+    category: 'AI / Creative Tooling',
+    title: 'Everything They Said',
+    description: 'An AI studio and Model Context Protocol server that finds podcast appearances on YouTube, mines transcripts for the best on-topic moments, and stitches them into polished compilations - the engine behind a live YouTube channel.',
+    image: '/everything-they-said-cover.jpg',
+    reversed: true,
+    link: '/everything-they-said/',
+    external: true,
+    noGrayscale: true,
+    mobileLogo: '/youtube-logo.svg',
+  },
+  {
     category: 'AI Agent',
     title: 'Memex',
     description: 'An AI meeting agent that joins your Microsoft Teams calls live, transcribes conversations, searches vector memory, and handles tasks autonomously.',
@@ -8,20 +32,28 @@ const projects = [
     link: '/Memex/',
     external: true,
     noGrayscale: true,
+    mobileLogo: '/teams-logo.svg',
   },
   {
-    category: 'Fintech Solutions',
-    title: 'Vanguard Finance',
-    description: 'A complete overhaul of the digital banking experience focusing on real-time data visualization and secure cross-border transactions.',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB0PP1zLvfPDG2uHocLj17_ySkw0ByQhXYoiNhMDdHYO5GQd0PHRNKdpmuS0cQrTUubw35IWdc1AtNJfq5fZ9pKxAG9Aqn-_-31EwCyRpWCiADttDavJmTfrxFJaYzJikuMYFIH5p73tnf_3qNk3AY5Gl_Lg27ORNZQ_Q9MhyXZAG4WM4HY3SlohvVtgPp_tphhXv4f8a98M9rBLOEijLwMdzzBAi9Er2Y3NATXRP77OTf2S9WxInFcXr088AL8hGmd7M0TROuvlYc',
+    category: 'AI Agents · RAG + Tool-Use',
+    title: 'Integrity 1st Auto Agent',
+    description: 'Two production-grade, private LLM agents built on the same constraints but opposite paradigms: a strict RAG chatbot that answers only from Integrity 1st Automotive’s employee handbook, and a read-only tool-use dashboard that queries 15 live business shops in plain English.',
+    image: '/local-first-agents-cover.jpg',
     reversed: true,
+    link: '/local-first-agents/',
+    external: true,
+    noGrayscale: true,
+    mobileLogo: '/integrity-tile.png',
   },
   {
-    category: 'E-Commerce',
-    title: 'Noir Atelier',
-    description: 'A minimalist boutique shopping platform built with Next.js and Shopify Hydrogen, featuring a headless architecture.',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAriUkQoNJRJ02jjy0rLpXW4qpHUzsrZwYsmaI57KpYK32Uj2f7ktv8p-85tIu8dkxfcBFQ0zCvdfKngw7SgOswo9TbkKozkCOxtO-jJuJaePSMggB04gXwAAQcMfuzQxsBl3ifDlLO9eRNYTCEj4cGKkpCKPU7ryONf_FoJ1rdQJRTD4x5AVbl4pMus8iIEzam6wKKT9fbOhc7UV9lk9Q32wQmSSafsk-T4-1o3ZMxMrJuIJlmpyt9fYw1kv5TvFcW2Fd9K2exysk',
+    category: '3D / Computer Vision',
+    title: 'Home Splat',
+    description: 'A fully offline web app that turns ~60 seconds of phone video of a room into a navigable 3D Gaussian Splat - generated entirely on a consumer GPU, with no cloud, accounts, or API keys.',
+    image: '/home-splat-cover.png',
     reversed: false,
+    link: '/home-splat/',
+    external: true,
+    noGrayscale: true,
   },
 ]
 
@@ -33,20 +65,19 @@ function ArrowIcon({ className }) {
   )
 }
 
-function DesktopProject({ category, title, description, image, reversed, link, external, noGrayscale }) {
+function DesktopProject({ category, title, description, image, reversed, link, external, noGrayscale, contain }) {
   const linkProps = external ? { href: link || '#', target: '_blank', rel: 'noopener noreferrer' } : { href: link || '#' }
-  const imgClass = `w-full aspect-video object-cover transition-all duration-700${noGrayscale ? '' : ' grayscale hover:grayscale-0'}`
+  const imgClass = `w-full aspect-video ${contain ? 'object-contain' : 'object-cover'} transition-all duration-700${noGrayscale ? '' : ' grayscale hover:grayscale-0'}`
   return (
     <div className="group relative grid grid-cols-1 lg:grid-cols-12 gap-8 mb-24 last:mb-0 items-center overflow-hidden">
       {reversed ? (
         <>
           <div className="lg:col-span-5 lg:order-1 order-2 lg:pr-12 flex flex-col justify-center lg:text-right lg:items-end">
-            <span className="font-mono text-[10px] tracking-[0.4em] uppercase text-muted-foreground mb-4">{category}</span>
+            <span className="self-start lg:self-end inline-flex w-fit items-center font-mono text-[10px] tracking-[0.3em] uppercase text-foreground/80 border border-foreground/25 bg-foreground/[0.05] rounded-full px-4 py-1.5 mb-6">{category}</span>
             <h3 className="text-4xl font-serif mb-6 group-hover:translate-x-4 transition-transform duration-500">{title}</h3>
             <div className="h-[1px] bg-border w-full mb-6"></div>
             <p className="text-muted-foreground mb-8 leading-relaxed">{description}</p>
-            <a className="inline-flex items-center space-x-4 group/btn font-mono text-[10px] uppercase tracking-widest" {...linkProps}>
-              <ArrowIcon className="rotate-180 transition-transform duration-300 group-hover/btn:-translate-x-2" />
+            <a className="self-start lg:self-end inline-flex w-fit items-center font-mono text-xs uppercase tracking-widest text-foreground border border-foreground/30 bg-foreground/[0.05] rounded-full px-9 py-4 hover:bg-foreground hover:text-background transition-colors duration-300" {...linkProps}>
               <span>Learn More</span>
             </a>
           </div>
@@ -65,13 +96,12 @@ function DesktopProject({ category, title, description, image, reversed, link, e
             </div>
           </div>
           <div className="lg:col-span-5 lg:pl-12 flex flex-col justify-center">
-            <span className="font-mono text-[10px] tracking-[0.4em] uppercase text-muted-foreground mb-4">{category}</span>
+            <span className="self-start inline-flex w-fit items-center font-mono text-[10px] tracking-[0.3em] uppercase text-foreground/80 border border-foreground/25 bg-foreground/[0.05] rounded-full px-4 py-1.5 mb-6">{category}</span>
             <h3 className="text-4xl font-serif mb-6 group-hover:translate-x-4 transition-transform duration-500">{title}</h3>
             <div className="h-[1px] bg-border w-full mb-6"></div>
             <p className="text-muted-foreground mb-8 leading-relaxed">{description}</p>
-            <a className="inline-flex items-center space-x-4 group/btn font-mono text-[10px] uppercase tracking-widest" {...linkProps}>
+            <a className="self-start inline-flex w-fit items-center font-mono text-xs uppercase tracking-widest text-foreground border border-foreground/30 bg-foreground/[0.05] rounded-full px-9 py-4 hover:bg-foreground hover:text-background transition-colors duration-300" {...linkProps}>
               <span>Learn More</span>
-              <ArrowIcon className="transition-transform duration-300 group-hover/btn:translate-x-2" />
             </a>
           </div>
         </>
@@ -80,20 +110,58 @@ function DesktopProject({ category, title, description, image, reversed, link, e
   )
 }
 
-function MobileProjectCard({ category, title, description, image, link, external, noGrayscale }) {
+function MobileProjectCard({ category, title, description, image, link, external, noGrayscale, contain, mobileLogo, mobileLogoBig, mobileLogoLeft }) {
   const linkProps = { href: link || '#' }
   return (
     <div>
       <div className="relative overflow-hidden rounded-3xl bg-black h-[400px] group">
-        <img alt={title} className={`absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000${noGrayscale ? '' : ' grayscale'}`} src={image} />
+        {mobileLogo ? (
+          <>
+            {contain ? (
+              <div className="absolute inset-0 bg-gradient-to-br from-white/[0.06] via-black to-black"></div>
+            ) : (
+              <img
+                alt={title}
+                className={`absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000${noGrayscale ? '' : ' grayscale'}`}
+                src={image}
+              />
+            )}
+            {mobileLogoLeft && (
+              <img
+                alt=""
+                aria-hidden="true"
+                className="absolute top-6 left-6 h-12 w-auto object-contain object-left z-20"
+                src={mobileLogoLeft}
+              />
+            )}
+            <img
+              alt={title}
+              className={
+                mobileLogoBig
+                  ? 'absolute top-5 right-5 h-20 w-auto max-w-[55%] object-contain object-right z-20'
+                  : 'absolute top-6 right-6 h-12 w-auto object-contain object-right z-20'
+              }
+              src={mobileLogo}
+            />
+          </>
+        ) : (
+          <img
+            alt={title}
+            className={
+              contain
+                ? 'absolute inset-x-0 top-0 h-[58%] w-full object-contain px-10 pt-10 group-hover:scale-105 transition-transform duration-1000'
+                : `absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-1000${noGrayscale ? '' : ' grayscale'}`
+            }
+            src={image}
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent"></div>
         <div className="absolute inset-0 z-10 p-8 flex flex-col justify-end text-white">
-          <span className="font-mono text-[8px] tracking-[0.4em] uppercase opacity-70 mb-2">{category}</span>
+          <span className="self-start inline-flex w-fit items-center font-mono text-[8px] tracking-[0.3em] uppercase text-white border border-white/40 bg-white/10 rounded-full px-3 py-1 mb-3">{category}</span>
           <h3 className="text-3xl font-serif mb-4">{title}</h3>
           <p className="text-xs text-white/70 leading-relaxed mb-6">{description}</p>
-          <div className="flex justify-between items-center">
-            <a className="font-mono text-[8px] uppercase tracking-widest border border-white/30 px-4 py-2 rounded-full" {...linkProps}>Learn More</a>
-            <span className="material-symbols-outlined text-sm">arrow_forward</span>
+          <div className="flex justify-center">
+            <a className="font-mono text-[10px] uppercase tracking-widest border border-white/40 bg-white/10 px-7 py-3 rounded-full" {...linkProps}>Learn More</a>
           </div>
         </div>
       </div>
@@ -138,11 +206,8 @@ export default function Projects({ dark }) {
       <div className="max-w-7xl mx-auto relative z-10">
         <div className="flex justify-between items-end mb-16 md:mb-24">
           <div>
-            <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">02 — Selected Works</span>
+            <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">01 - Selected Works</span>
             <h2 className="text-4xl md:text-5xl font-serif mt-4">Featured <br />Projects</h2>
-          </div>
-          <div className="hidden md:block">
-            <span className="font-mono text-[10px] tracking-widest uppercase">Archive [12]</span>
           </div>
         </div>
 

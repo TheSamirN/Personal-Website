@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Integrity 1st Auto Agent - RAG + guardrailed tool-use</title>
+    <meta name="description" content="Two production-grade, local-first, single-user LLM agents built around the same constraints - private, citation-grounded - but solving very different problems: a strict RAG chatbot over an employee handbook, and a read-only tool-use dashboard over a multi-shop business API." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: hsl(0, 0%, 5%);
+        --fg: hsl(0, 0%, 95%);
+        --muted: hsl(0, 0%, 60%);
+        --border: rgba(255, 255, 255, 0.1);
+        --card: rgba(255, 255, 255, 0.025);
+        --teal: #22d3ee;
+        --amber: #fbbf24;
+        --violet: #8b5cf6;
+        --red: #f87171;
+        --serif: 'Playfair Display', serif;
+        --sans: 'Inter', sans-serif;
+        --mono: 'JetBrains Mono', monospace;
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html { scroll-behavior: smooth; }
+      body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-weight: 300; line-height: 1.7; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+      a { color: inherit; text-decoration: none; }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+      .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.4em; text-transform: uppercase; color: var(--muted); }
+      h1, h2, h3 { font-family: var(--serif); font-weight: 400; line-height: 1.1; }
+      code { font-family: var(--mono); font-size: 0.85em; background: rgba(255,255,255,0.06); padding: 2px 6px; border-radius: 5px; }
+
+      nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 50; backdrop-filter: blur(12px); background: rgba(13,13,13,0.6); border-bottom: 1px solid var(--border); }
+      nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+      .back { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); transition: color .3s; }
+      .back:hover { color: var(--fg); }
+      .navlink { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; border: 1px solid var(--border); padding: 8px 16px; border-radius: 999px; transition: all .3s; }
+      .navlink:hover { background: var(--fg); color: var(--bg); }
+
+      header { padding: 160px 0 60px; }
+      .eyebrow { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+      .eyebrow .line { height: 1px; width: 48px; background: var(--border); }
+      h1 { font-size: clamp(44px, 8vw, 96px); letter-spacing: -0.02em; }
+      .lede { max-width: 720px; margin-top: 28px; font-size: clamp(17px, 2.2vw, 21px); color: rgba(255,255,255,0.82); }
+      .cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+      .btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; padding: 14px 26px; border-radius: 999px; border: 1px solid var(--border); transition: all .3s var(--ease); display: inline-flex; align-items: center; gap: 10px; }
+      .btn.ghost:hover { background: rgba(255,255,255,0.06); transform: translateY(-2px); }
+
+      .cover { margin: 64px 0 0; border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+      .cover img { width: 100%; display: block; }
+
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-top: 56px; }
+      .stat { background: var(--bg); padding: 28px 24px; }
+      .stat .n { font-family: var(--serif); font-size: clamp(24px, 4vw, 36px); }
+      .stat .t { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+      @media (max-width: 720px){ .stats { grid-template-columns: repeat(2, 1fr); } }
+
+      section { padding: 90px 0; border-top: 1px solid var(--border); }
+      .sec-head { margin-bottom: 56px; }
+      .sec-head h2 { font-size: clamp(32px, 5vw, 52px); margin-top: 16px; }
+      .sec-head p { max-width: 680px; margin-top: 20px; color: var(--muted); }
+      .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+      @media (max-width: 860px){ .two-col { grid-template-columns: 1fr; gap: 32px; } }
+      p + p { margin-top: 18px; }
+      .muted { color: var(--muted); }
+
+      /* Agent banner */
+      .agent-tag { display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--border); }
+      .dot { width: 8px; height: 8px; border-radius: 999px; }
+
+      .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 8px; }
+      .fstep { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 16px; }
+      .fstep .num { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; }
+      .fstep h4 { font-family: var(--sans); font-weight: 600; font-size: 13.5px; margin: 10px 0 6px; }
+      .fstep p { font-size: 12px; color: var(--muted); line-height: 1.5; }
+      @media (max-width: 860px){ .flow { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 540px){ .flow { grid-template-columns: 1fr; } }
+
+      .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+      .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+      @media (max-width: 860px){ .grid2, .grid3 { grid-template-columns: 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
+      .card h3 { font-family: var(--sans); font-weight: 600; font-size: 16px; margin-bottom: 10px; }
+      .card p { font-size: 14px; color: var(--muted); }
+      .card .k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 14px; display: block; }
+
+      /* Comparison table */
+      .cmp { width: 100%; border-collapse: collapse; border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+      .cmp th, .cmp td { text-align: left; padding: 18px 22px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: top; }
+      .cmp th { font-family: var(--mono); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+      .cmp td:first-child { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); width: 180px; }
+      .cmp tr:last-child td { border-bottom: none; }
+      .cmp .ht { color: var(--teal); } .cmp .tk { color: var(--amber); }
+      @media (max-width: 720px){ .cmp td:first-child { width: auto; } .cmp th, .cmp td { padding: 14px; font-size: 13px; } }
+
+      /* Grounding contract */
+      .contract { border: 1px solid var(--border); border-radius: 16px; overflow: hidden; }
+      .contract .row { display: grid; grid-template-columns: 200px 1fr; gap: 0; border-bottom: 1px solid var(--border); }
+      .contract .row:last-child { border-bottom: none; }
+      .contract .q { padding: 20px 24px; font-family: var(--mono); font-size: 12.5px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.02); border-right: 1px solid var(--border); }
+      .contract .a { padding: 20px 24px; font-size: 14px; color: var(--muted); }
+      .contract .a b { color: var(--fg); font-weight: 500; }
+      @media (max-width: 720px){ .contract .row { grid-template-columns: 1fr; } .contract .q { border-right: none; border-bottom: 1px solid var(--border); } }
+
+      .guard { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+      @media (max-width: 860px){ .guard { grid-template-columns: 1fr; } }
+      .guard .card { border-color: rgba(248,113,113,0.25); }
+      .guard .k { color: var(--red); }
+      .guard code { font-size: 12px; }
+
+      .stack { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+      .chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; padding: 9px 15px; border: 1px solid var(--border); border-radius: 999px; color: rgba(255,255,255,0.8); background: var(--card); }
+
+      footer { border-top: 1px solid var(--border); padding: 60px 0; }
+      footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; align-items: center; }
+
+      .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
+      .fade.in { opacity: 1; transform: none; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">AI Agents · RAG + Tool-Use · Solo Builds · 2025</span>
+        </div>
+        <h1>Integrity 1st<br />Auto Agent</h1>
+        <p class="lede">
+          Two production-grade AI agents built around the same hard constraints - <strong>local, private,
+          single-user, and grounded</strong> - but solving very different problems. One is a strict
+          <strong>RAG chatbot</strong> that answers only from Integrity 1st Automotive's employee handbook. The other is a read-only
+          <strong>tool-use dashboard</strong> that lets a multi-shop business owner query a live API in plain English.
+        </p>
+        <div class="cta-row">
+          <a class="btn ghost" href="#handbook">① Handbook Agent ↓</a>
+          <a class="btn ghost" href="#tekmetric">② Tekmetric Agent ↓</a>
+        </div>
+
+        <div class="cover">
+          <img src="/local-first-agents-cover.jpg" alt="Two local-first LLM agents: a RAG handbook chatbot and a live tool-use dashboard" />
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="n">2 agents</div><div class="t">RAG · tool-use</div></div>
+          <div class="stat"><div class="n">~315K</div><div class="t">Repair orders · 15 shops</div></div>
+          <div class="stat"><div class="n">Top-8</div><div class="t">Cited retrieval</div></div>
+          <div class="stat"><div class="n">Read-only</div><div class="t">Enforced in CI</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="thesis">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">00 - The pairing</span>
+          <h2>Same constraints, opposite problems.</h2>
+          <p>Both agents had to be private, single-user, and impossible to make things up - but one grounds itself by <em>retrieving</em> text, the other by <em>calling</em> a live API under strict guardrails. Building both surfaced how differently "don't hallucinate" plays out in each paradigm.</p>
+        </div>
+        <table class="cmp">
+          <thead><tr><th></th><th class="ht">① Handbook Agent</th><th class="tk">② Tekmetric Agent</th></tr></thead>
+          <tbody>
+            <tr><td>Paradigm</td><td>Retrieval-augmented generation</td><td>LLM tool-use / function calling</td></tr>
+            <tr><td>Grounded by</td><td>Top-8 cited handbook chunks</td><td>Live API reads, aggregated server-side</td></tr>
+            <tr><td>Data</td><td>~100-150 scraped articles</td><td>15 shops · ~315K repair orders</td></tr>
+            <tr><td>Stack</td><td>Python · FastAPI · ChromaDB</td><td>Node · Express · TypeScript · Postgres</td></tr>
+            <tr><td>Model</td><td>Claude Haiku 4.5 · Voyage embeddings</td><td>Claude (tool-use loop) · Zod schemas</td></tr>
+            <tr><td>Safety</td><td>Refuses anything not in the handbook</td><td>Read-only, scope-locked, can't scan everything</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ AGENT 1 ============ -->
+    <section id="handbook">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="agent-tag"><span class="dot" style="background:var(--teal)"></span>Agent 01 - RAG</span>
+          <h2>The Integrity 1st Handbook Agent.</h2>
+          <p>A staff-facing chatbot over <a href="https://www.integrity1auto.com/employee-handbook/" target="_blank" rel="noopener noreferrer" style="color:var(--teal); text-decoration:underline; text-underline-offset:3px;">Integrity 1st Automotive's employee handbook</a>. It answers <strong>only</strong> from handbook content, cites the source URL on every answer, and refuses anything it can't ground - no outside knowledge, no guessing.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num" style="color:var(--teal)">01</span><h4>Scrape</h4><p>Crawls the handbook with BeautifulSoup, rate-limited to 1 req/sec, deduped by canonical URL across multi-section articles.</p></div>
+          <div class="fstep"><span class="num" style="color:var(--teal)">02</span><h4>Chunk</h4><p>Structural splitting on H2/H3 boundaries with a token-budget (tiktoken), falling back to paragraph overlap.</p></div>
+          <div class="fstep"><span class="num" style="color:var(--teal)">03</span><h4>Embed</h4><p>Voyage AI <code>voyage-4-lite</code> embeddings upserted into a persistent ChromaDB collection (cosine).</p></div>
+          <div class="fstep"><span class="num" style="color:var(--teal)">04</span><h4>Retrieve</h4><p>Query embedded the same way; top-8 chunks pulled with their titles and source URLs.</p></div>
+          <div class="fstep"><span class="num" style="color:var(--teal)">05</span><h4>Ground</h4><p>Claude Haiku 4.5 answers strictly from the retrieved context, citing every source.</p></div>
+        </div>
+
+        <div class="grid3" style="margin-top:20px;">
+          <div class="card">
+            <span class="k" style="color:var(--teal)">Chunking</span>
+            <h3>Structure-aware</h3>
+            <p>Articles ≤ 800 tokens stay whole; larger ones split on headings, then paragraphs with 100-token overlap - never mid-sentence. Image alt-text is inlined so diagrams are searchable.</p>
+          </div>
+          <div class="card">
+            <span class="k" style="color:var(--teal)">Retrieval</span>
+            <h3>Voyage → ChromaDB</h3>
+            <p>Documents and queries embedded with the correct input type, stored locally and queried by cosine similarity - zero-setup, file-based, fully offline.</p>
+          </div>
+          <div class="card">
+            <span class="k" style="color:var(--teal)">Generation</span>
+            <h3>Grounded Haiku 4.5</h3>
+            <p>A strict system prompt forbids outside knowledge, formats a <code>Sources:</code> list of real URLs, and surfaces relevant image links inline.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:40px;">
+          <span class="label" style="display:block; margin-bottom:18px;">The grounding contract</span>
+          <div class="contract">
+            <div class="row"><div class="q">"How many sick days do I get?"</div><div class="a">Answers from the PTO article, then lists the <b>source URL</b>.</div></div>
+            <div class="row"><div class="q">"What's the wifi password?"</div><div class="a"><b>Refuses</b> - "I don't have that information in the handbook. Please check with your manager or HR."</div></div>
+            <div class="row"><div class="q">"What's the weather today?"</div><div class="a"><b>Refuses</b> - off-topic, not in the handbook.</div></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">BeautifulSoup</span><span class="chip">tiktoken</span><span class="chip">Voyage AI</span><span class="chip">ChromaDB</span><span class="chip">Claude Haiku 4.5</span><span class="chip">Vanilla JS UI</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ AGENT 2 ============ -->
+    <section id="tekmetric">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="agent-tag"><span class="dot" style="background:var(--amber)"></span>Agent 02 - Tool-use</span>
+          <h2>The Tekmetric Agent.</h2>
+          <p>A natural-language dashboard that lets a multi-shop auto-repair owner query <strong>15 shops and ~315K repair orders</strong> in plain English - streaming answers and live charts, while never being able to touch or over-scan the real business data.</p>
+        </div>
+
+        <div class="two-col" style="align-items:start;">
+          <div>
+            <span class="label">The pivot</span>
+            <h3 style="font-size:26px; margin:14px 0 16px;">Don't mirror the data. Query it live.</h3>
+            <p class="muted">The original plan was to mirror every shop into Postgres for fast SQL. After measuring real volume - ~315K repair orders that would take ~9 hours to bootstrap - that was scrapped.</p>
+            <p class="muted">Instead, every question fans out to the <strong>live Tekmetric API</strong> and aggregates in JavaScript server-side. Claude only ever sees small aggregated summaries, never raw rows - which keeps token costs flat <em>and</em> the data fresh, with no sync to maintain.</p>
+          </div>
+          <div>
+            <span class="label">Request path</span>
+            <div class="flow" style="grid-template-columns:1fr; margin-top:14px; gap:10px;">
+              <div class="fstep"><span class="num" style="color:var(--amber)">01</span><h4>React → SSE</h4><p>The Vite frontend POSTs to the chat endpoint and streams tokens over Server-Sent Events.</p></div>
+              <div class="fstep"><span class="num" style="color:var(--amber)">02</span><h4>Tool-runner loop</h4><p>An Anthropic tool-use loop with Zod-typed tool schemas decides which reads to make.</p></div>
+              <div class="fstep"><span class="num" style="color:var(--amber)">03</span><h4>Live fan-out</h4><p>Read-only tools hit the Tekmetric REST API across all shops and aggregate the results.</p></div>
+              <div class="fstep"><span class="num" style="color:var(--amber)">04</span><h4>Stream + chart</h4><p>Claude emits fenced <code>chart</code> JSON that the frontend renders inline as Recharts.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:48px;">
+          <span class="label" style="display:block; margin-bottom:6px;">Three non-negotiable guardrails</span>
+          <p class="muted" style="max-width:680px; margin-bottom:24px;">Production credentials are the only set available, so the safety net lives in code - and is asserted by tests.</p>
+          <div class="guard">
+            <div class="card">
+              <span class="k">01 · Read-only</span>
+              <h3>Throws on non-GET</h3>
+              <p>The HTTP wrapper throws <em>synchronously, before any network call</em>, on any method that isn't GET. Asserted in the test suite so it can't regress.</p>
+            </div>
+            <div class="card">
+              <span class="k">02 · Scope lock</span>
+              <h3>Shop-filter intersection</h3>
+              <p>Every tool intersects Claude's requested <code>shop_ids</code> against the session's selected shops. Claude physically cannot widen scope, even if it tries.</p>
+            </div>
+            <div class="card">
+              <span class="k">03 · No full scans</span>
+              <h3>Refuse-to-scan-everything</h3>
+              <p>The repair-orders tool throws unless given a server-side filter. Without it, one "show me all WIP" once pulled all 315K rows and ran for 12 minutes.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid3" style="margin-top:20px;">
+          <div class="card"><span class="k" style="color:var(--amber)">Throughput</span><h3>Token-bucket @ 4 req/s</h3><p>A rate limiter in front of every fetch keeps the multi-shop fan-out safely under Tekmetric's 300 req/min cap.</p></div>
+          <div class="card"><span class="k" style="color:var(--amber)">Memory</span><h3>Postgres + cost accounting</h3><p>Conversations and messages persist in Postgres with per-turn LLM token-usage and dollar cost recorded for every call.</p></div>
+          <div class="card"><span class="k" style="color:var(--amber)">Efficiency</span><h3>Cache-stable prompts</h3><p>The shop-context preamble is injected into the first user message only, keeping the prefix bytes stable for prompt-cache hits across turns.</p></div>
+        </div>
+
+        <div class="stack">
+          <span class="chip">Node.js</span><span class="chip">Express</span><span class="chip">TypeScript</span><span class="chip">Anthropic SDK (tool-use)</span><span class="chip">Zod</span><span class="chip">Server-Sent Events</span><span class="chip">PostgreSQL</span><span class="chip">React</span><span class="chip">Vite</span><span class="chip">Tailwind</span><span class="chip">Recharts</span><span class="chip">Vitest</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="takeaway">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">Why build both</span>
+          <h2>Two shapes of "don't make it up."</h2>
+        </div>
+        <div>
+          <p>The Handbook Agent proves grounding by <strong>retrieval</strong>: if it isn't in the cited context, the answer is a refusal. The Tekmetric Agent proves grounding by <strong>tool-use</strong>: every number traces back to a real, read-only API call the user is authorized to make.</p>
+          <p class="muted">Same north star - a single-user agent you can trust with real, private data - reached from opposite directions. Together they cover the two dominant patterns for putting an LLM in front of a real dataset.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">Integrity 1st Auto Agent · RAG + Tool-Use · 2025</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>
