@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eat Routes - Company website and market-data tools</title>
+    <meta name="description" content="A responsive React/TypeScript company website with a Three.js market globe for a nutrition and wellness distributor, plus a Node.js API that extracts and validates USDA pricing from PDF reports." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌍</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>:root { --accent: #f87171; --accent-2: #fbbf24; }</style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">Web · Three.js · Market Data</span>
+        </div>
+        <h1>Eat Routes</h1>
+        <p class="lede">
+          The company website and market-data tools for a <strong>nutrition and wellness distributor</strong>. A
+          responsive <strong>React/TypeScript</strong> site on Vercel with a <strong>Three.js market globe</strong>,
+          a brand directory and vendor and client application forms, plus a <strong>Node.js API</strong> that turns
+          USDA PDF reports into a whey-price dashboard.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://eatroutes.com" target="_blank" rel="noopener noreferrer">Visit eatroutes.com ↗</a>
+          <a class="btn ghost" href="#site">What was built ↓</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1440" height="900" src="/eat-routes/hero.jpg" alt="The Eat Routes home page: moving nutrition from factory to shelf" />
+        </figure>
+
+        <div class="stats">
+          <div class="stat"><div class="n">React + TS</div><div class="t">Vite · Vercel</div></div>
+          <div class="stat"><div class="n">Three.js</div><div class="t">Interactive market globe</div></div>
+          <div class="stat"><div class="n">USDA PDFs</div><div class="t">Parsed into price data</div></div>
+          <div class="stat"><div class="n">axe-core</div><div class="t">Accessibility checks</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="site">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">01 - The website</span>
+          <h2>A distributor's front door.</h2>
+          <p>Brands and retail partners judge a distributor by its reach. The site leads with that reach and makes it easy for both sides to apply.</p>
+        </div>
+        <div class="figs wide">
+          <figure class="figure" style="align-self:start;"><img width="1440" height="900" src="/eat-routes/globe.jpg" alt="The Eat Routes network globe, showing routes from the Canadian head office to markets abroad" loading="lazy" /><figcaption>The network globe: each market gets its own stop on a rotating Three.js globe.</figcaption></figure>
+          <div class="grid2" style="grid-template-columns:1fr;">
+            <div class="card"><span class="k">Globe</span><h3>Three.js market globe</h3><p>An interactive globe that walks through the markets the company serves, built with Three.js and world map data.</p></div>
+            <div class="card"><span class="k">Directory + forms</span><h3>Brands, vendors, clients</h3><p>A brand directory, plus separate application forms for vendors and for retail clients.</p></div>
+            <div class="card"><span class="k">Performance</span><h3>Viewport-aware video</h3><p>Background video only plays while it is on screen, and motion respects the visitor's reduced-motion setting.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">02 - The pricing API</span>
+            <h2>Market data from PDFs.</h2>
+          </div>
+          <p class="muted">USDA publishes dairy market prices as PDF reports. A Node.js API extracts the whey prices from those reports, validates them, and serves them to a price dashboard on the site.</p>
+          <p class="muted">Government reports are not always available when a page loads, so the API caches on the server and falls back to dated snapshots instead of leaving the dashboard empty.</p>
+        </div>
+        <div class="flow stack">
+          <div class="fstep"><span class="num">01</span><h4>Fetch</h4><p>Pull the latest USDA PDF report.</p></div>
+          <div class="fstep"><span class="num">02</span><h4>Extract</h4><p>Pull the whey prices out of the report.</p></div>
+          <div class="fstep"><span class="num">03</span><h4>Validate</h4><p>Check the extracted values before they are stored.</p></div>
+          <div class="fstep"><span class="num">04</span><h4>Cache</h4><p>Keep a server cache and dated fallback snapshots.</p></div>
+          <div class="fstep loop"><span class="num">05</span><h4>Serve</h4><p>Feed the whey-price dashboard on the site.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quality">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - Quality</span>
+          <h2>Checked across devices and browsers.</h2>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k">End to end</span><h3>Playwright</h3><p>Pages and forms are exercised with Playwright in both Chromium and WebKit, across desktop and phone sizes.</p></div>
+          <div class="card"><span class="k">Accessibility</span><h3>axe-core</h3><p>Automated axe-core checks run against the pages to catch accessibility problems before they ship.</p></div>
+          <div class="card"><span class="k">Delivery</span><h3>Vite on Vercel</h3><p>A Vite build deployed on Vercel, with responsive layouts from phone to desktop.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">Tailwind CSS</span>
+          <span class="chip">Three.js</span><span class="chip">Node.js</span><span class="chip">PDF extraction</span><span class="chip">Server caching</span>
+          <span class="chip">Playwright</span><span class="chip">axe-core</span><span class="chip">Vercel</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/silly-games/"><span class="dir">← Previous</span><span class="name">Silly Games</span></a>
+          <a class="r" href="/predikt/"><span class="dir">Next project →</span><span class="name">Predikt</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <a class="back" href="https://eatroutes.com" target="_blank" rel="noopener noreferrer">eatroutes.com ↗</a>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

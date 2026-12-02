@@ -73,7 +73,7 @@ function LocationTag() {
 
 export default function Contact({ dark }) {
   return (
-    <section className="min-h-screen flex items-center justify-center py-32 px-8 md:px-16 relative overflow-hidden" id="contact">
+    <section className="md:min-h-screen flex items-center justify-center py-24 md:py-32 px-5 sm:px-8 md:px-16 relative overflow-hidden" id="contact">
       <Waves
         key={dark ? 'dark' : 'light'}
         className="pointer-events-none"
@@ -81,16 +81,16 @@ export default function Contact({ dark }) {
         backgroundColor="transparent"
       />
       <div className="w-full max-w-7xl relative z-10">
-        <div className="group relative bg-muted p-12 md:p-24 overflow-hidden rounded-sm transition-all duration-700 hover:shadow-[0_0_60px_rgba(0,0,0,0.15),0_0_120px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_0_60px_rgba(255,255,255,0.1),0_0_120px_rgba(255,255,255,0.05)]">
+        <div className="group relative bg-muted px-6 py-14 sm:p-12 md:p-24 overflow-hidden rounded-sm transition-all duration-700 hover:shadow-[0_0_60px_rgba(0,0,0,0.15),0_0_120px_rgba(0,0,0,0.08)] dark:hover:shadow-[0_0_60px_rgba(255,255,255,0.1),0_0_120px_rgba(255,255,255,0.05)]">
           {/* Animated Background Element */}
           <div className="absolute -right-20 -bottom-20 w-96 h-96 bg-foreground/5 rounded-full blur-3xl group-hover:scale-[2] group-hover:bg-foreground/10 transition-all duration-1000"></div>
           <div className="absolute -left-20 -top-20 w-72 h-72 bg-foreground/0 rounded-full blur-3xl group-hover:scale-[2] group-hover:bg-foreground/8 transition-all duration-1000 delay-100"></div>
           <div className="relative z-10 flex flex-col items-center text-center">
             <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground mb-8">Ready to Start?</span>
-            <h2 className="text-6xl md:text-9xl font-serif leading-[0.85] tracking-tighter mb-12">
+            <h2 className="text-5xl min-[400px]:text-6xl md:text-9xl font-serif leading-[0.85] tracking-tighter mb-12">
               Let's Work <br /> <span className="italic">Together</span>
             </h2>
-            <div className="flex flex-col md:flex-row items-center gap-12 mt-8">
+            <div className="flex flex-col md:flex-row items-center gap-10 md:gap-12 mt-8">
               <a className="group/link relative inline-block" href="mailto:SamirN@Live.ca">
                 <span className="text-xl md:text-2xl font-serif">SamirN@Live.ca</span>
                 <div className="h-[1px] bg-foreground w-full mt-2 origin-left scale-x-100 group-hover/link:scale-x-0 transition-transform duration-500"></div>

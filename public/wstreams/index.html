@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>wstreams - Live video interaction for Twitch streamers</title>
+    <meta name="description" content="A solo-built live video interaction platform for Twitch streamers: viewers record short clips in the browser, moderators review them in a real-time queue, and approved clips play on stream through OBS." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎥</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>:root { --accent: #a970ff; --accent-2: #22d3ee; }</style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">Live Streaming · Solo Build · Deployed on Azure</span>
+        </div>
+        <h1>wstreams</h1>
+        <p class="lede">
+          A live video interaction platform for <strong>Twitch streamers</strong>, built solo. Viewers record a short
+          clip in the browser, the streamer and their moderators review it in a <strong>real-time queue</strong>, and
+          approved clips play on stream through <strong>OBS</strong>, rendered with the viewer's name, avatar and the
+          channel's branding.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="https://wstreams.gg" target="_blank" rel="noopener noreferrer">Visit wstreams.gg ↗</a>
+          <a class="btn ghost" href="#flow">How it works ↓</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1440" height="900" src="/wstreams/dashboard.jpg" alt="The wstreams creator dashboard: a clip queue with pending viewer clips, approve and reject buttons, and a now-playing bar" />
+        </figure>
+        <p class="caption">The creator dashboard: pending clips arrive live, and a moderator approves or rejects each one.</p>
+
+        <div class="stats">
+          <div class="stat"><div class="n">Socket.IO</div><div class="t">Real-time clip queues</div></div>
+          <div class="stat"><div class="n">FFmpeg</div><div class="t">Portrait + landscape renders</div></div>
+          <div class="stat"><div class="n">AES-256-GCM</div><div class="t">Token encryption</div></div>
+          <div class="stat"><div class="n">Azure</div><div class="t">Container Apps · Static Web Apps</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">01 - The idea</span>
+          <h2>Put the audience on the stream.</h2>
+        </div>
+        <div>
+          <p>
+            Chat is text. wstreams gives viewers a way to show up on stream as themselves: a short video question,
+            reaction or shout-out, recorded on their phone or laptop and played live by the streamer.
+          </p>
+          <p class="muted">
+            The engineering problem is trust and timing. Nothing a viewer records can reach a live broadcast without a
+            human approving it, approvals have to land instantly, and playback has to sound right inside OBS, where
+            browser audio is unreliable.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="flow">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - How a clip travels</span>
+          <h2>From a viewer's camera to the stream.</h2>
+          <p>Five steps, each with its own guardrail. The streamer stays in control of what goes live.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num">01</span><h4>Share a session</h4><p>The streamer opens a session and shares its link with chat.</p><span class="tool">Twitch OAuth</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Record in browser</h4><p>Viewers sign in with Twitch and record a short clip from their camera, with an optional message.</p><span class="tool">signed Blob upload</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Moderate live</h4><p>New clips appear instantly in the creator and moderator queues to approve or reject.</p><span class="tool">Socket.IO rooms</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Render</h4><p>An asynchronous FFmpeg job burns the viewer's name, avatar and branding into portrait or landscape clips.</p><span class="tool">FFmpeg pipeline</span></div>
+          <div class="fstep"><span class="num">05</span><h4>Play on stream</h4><p>The dashboard drives OBS over WebSocket and plays the approved clip through a local Media Source.</p><span class="tool">OBS WebSocket</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - Architecture</span>
+          <h2>A small stack doing real-time work.</h2>
+          <p>React on the front, Node.js and Express behind it, PostgreSQL for state and Azure Blob Storage for the video itself.</p>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <span class="k">Real time</span>
+            <h3>Socket.IO rooms per session</h3>
+            <p>Each session is a room. A new clip, an approval or a play event reaches every open dashboard and moderator view at once, with no polling.</p>
+          </div>
+          <div class="card">
+            <span class="k">Storage</span>
+            <h3>Signed uploads to Blob Storage</h3>
+            <p>The browser uploads straight to Azure Blob Storage with a signed URL that expires in minutes and only allows create and write, so raw video never streams through the API server.</p>
+          </div>
+          <div class="card">
+            <span class="k">Playback</span>
+            <h3>OBS Media Source, not a browser source</h3>
+            <p>Approved clips play through a local OBS Media Source controlled from the browser over OBS WebSocket, which keeps the audio clean on stream.</p>
+          </div>
+          <div class="card">
+            <span class="k">Rendering</span>
+            <h3>Asynchronous FFmpeg jobs</h3>
+            <p>Viewer metadata, avatars and the creator's branding are composed into portrait and landscape versions in the background, off the request path.</p>
+          </div>
+          <div class="card">
+            <span class="k">Data</span>
+            <h3>PostgreSQL</h3>
+            <p>Sessions, clips, moderation decisions and viewer records live in Postgres behind a Node.js and Express API.</p>
+          </div>
+          <div class="card">
+            <span class="k">Twitch</span>
+            <h3>Clips and moderators</h3>
+            <p>Streamers invite trusted moderators to share the queue, and a Twitch clip can be created when a viewer's video plays while the channel is live.</p>
+          </div>
+        </div>
+        <figure class="figure" style="margin-top:28px; max-width:520px;">
+          <img width="720" height="900" src="/wstreams/landing.jpg" alt="The wstreams landing page: Your audience, live on your stream" loading="lazy" />
+          <figcaption>The landing page, built with the same React front end.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">04 - Security and delivery</span>
+            <h2>Built like it holds other people's accounts.</h2>
+          </div>
+          <p class="muted">wstreams stores Twitch credentials for streamers and accepts video from strangers on the internet, so the API treats every request as untrusted.</p>
+        </div>
+        <div class="grid2" style="grid-template-columns:1fr;">
+          <div class="card"><span class="k">Identity</span><h3>Twitch OAuth + JWT authorization</h3><p>Viewers and creators sign in with Twitch. The API authorizes calls with a JWT, and queue actions check that the caller is the creator or one of their moderators.</p></div>
+          <div class="card"><span class="k">Secrets</span><h3>AES-256-GCM token encryption</h3><p>Stored Twitch tokens are encrypted at rest with AES-256-GCM.</p></div>
+          <div class="card"><span class="k">Input</span><h3>Joi validation + rate limiting</h3><p>Request bodies are validated with Joi schemas before they reach a handler, and the API is rate limited.</p></div>
+          <div class="card"><span class="k">Delivery</span><h3>Azure + GitHub Actions</h3><p>The backend runs in Azure Container Apps and the frontend on Azure Static Web Apps, both released through GitHub Actions pipelines.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">React</span><span class="chip">Vite</span><span class="chip">Node.js</span><span class="chip">Express</span>
+          <span class="chip">Socket.IO</span><span class="chip">PostgreSQL</span><span class="chip">Azure Blob Storage</span>
+          <span class="chip">FFmpeg</span><span class="chip">OBS WebSocket</span><span class="chip">Twitch OAuth</span><span class="chip">JWT</span>
+          <span class="chip">AES-256-GCM</span><span class="chip">Joi</span><span class="chip">Docker</span><span class="chip">Azure Container Apps</span>
+          <span class="chip">Azure Static Web Apps</span><span class="chip">GitHub Actions</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/home-splat/"><span class="dir">← Previous</span><span class="name">Home Splat</span></a>
+          <a class="r" href="/content-factory/"><span class="dir">Next project →</span><span class="name">YouTube Content Factory</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <a class="back" href="https://wstreams.gg" target="_blank" rel="noopener noreferrer">wstreams.gg ↗</a>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

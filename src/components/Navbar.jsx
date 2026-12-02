@@ -306,7 +306,7 @@ export default function Navbar({ dark, onToggleDark }) {
   }, [mobileOpen])
 
   return (
-    <nav className="fixed top-0 left-0 w-full z-50 px-8 py-4 md:px-16 flex justify-center items-center bg-background/80 backdrop-blur-md md:bg-transparent md:backdrop-blur-none">
+    <nav className="fixed top-0 left-0 w-full z-50 px-5 sm:px-8 py-3 md:py-4 md:px-16 flex justify-center items-center bg-background/80 backdrop-blur-md md:bg-transparent md:backdrop-blur-none">
       {/* Desktop */}
       <div className="hidden md:flex items-center gap-6">
         <GlowMenu dark={dark} />
@@ -316,7 +316,7 @@ export default function Navbar({ dark, onToggleDark }) {
       {/* Mobile Menu Button */}
       <div className="md:hidden flex items-center justify-between w-full">
         <ThemeToggle dark={dark} onToggleDark={onToggleDark} />
-        <button className="p-2" onClick={() => setMobileOpen(true)}>
+        <button className="p-2" aria-label="Open menu" onClick={() => setMobileOpen(true)}>
           <span className="material-symbols-outlined text-2xl text-foreground">menu</span>
         </button>
 
@@ -327,7 +327,7 @@ export default function Navbar({ dark, onToggleDark }) {
           <div className="flex flex-col h-full">
             <div className="p-6 border-b border-border flex justify-between items-center">
               <ThemeToggle dark={dark} onToggleDark={onToggleDark} />
-              <button className="material-symbols-outlined text-foreground" onClick={() => setMobileOpen(false)}>close</button>
+              <button className="material-symbols-outlined text-foreground p-2" aria-label="Close menu" onClick={() => setMobileOpen(false)}>close</button>
             </div>
             <div className="flex-1 p-8 flex flex-col justify-center">
               <div
@@ -337,7 +337,7 @@ export default function Navbar({ dark, onToggleDark }) {
               </div>
             </div>
             <div className="p-8 border-t border-border flex justify-center">
-              <span className="font-mono text-[8px] uppercase text-muted-foreground italic">v1.0.0</span>
+              <span className="font-mono text-[8px] uppercase text-muted-foreground italic">v2.0.0</span>
             </div>
           </div>
         </div>

@@ -118,6 +118,34 @@
 
       .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
       .fade.in { opacity: 1; transform: none; }
+
+      /* Added 2026-12: shared next-project links and small-screen spacing */
+      .next { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .next a { display: block; border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; background: var(--card); transition: all .4s var(--ease); }
+      .next a:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+      .next .dir { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+      .next .name { font-family: var(--serif); font-size: 26px; margin-top: 8px; display: block; }
+      .next a.r { text-align: right; }
+      .flow.cols4 { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 860px) { .flow.cols4 { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) {
+        .wrap { padding: 0 20px; }
+        header { padding: 116px 0 40px; }
+        section { padding: 64px 0; }
+        .sec-head { margin-bottom: 36px; }
+        .cover { margin-top: 40px; border-radius: 14px; }
+        .stats { margin-top: 36px; }
+        .stat { padding: 20px 16px; }
+        .flow, .flow.cols4 { grid-template-columns: 1fr; }
+        .card { padding: 22px; }
+        .next { grid-template-columns: 1fr; }
+        .next a.r { text-align: left; }
+        .back, .navlink { font-size: 10px; letter-spacing: 0.1em; }
+        .navlink { padding: 7px 12px; }
+        .eyebrow { gap: 12px; }
+        .eyebrow .line { width: 28px; }
+        .label { letter-spacing: 0.25em; }
+      }
     </style>
   </head>
   <body>
@@ -140,10 +168,12 @@
           single-user, and grounded</strong> - but solving very different problems. One is a strict
           <strong>RAG chatbot</strong> that answers only from Integrity 1st Automotive's employee handbook. The other is a read-only
           <strong>tool-use dashboard</strong> that lets a multi-shop business owner query a live API in plain English.
+          Around them, the business's recurring <strong>Google Sheets reports</strong> now run on a schedule.
         </p>
         <div class="cta-row">
           <a class="btn ghost" href="#handbook">① Handbook Agent ↓</a>
           <a class="btn ghost" href="#tekmetric">② Tekmetric Agent ↓</a>
+          <a class="btn ghost" href="#reporting">③ Reporting ↓</a>
         </div>
 
         <div class="cover">
@@ -290,6 +320,24 @@
       </div>
     </section>
 
+    <section id="reporting">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="agent-tag"><span class="dot" style="background:var(--violet)"></span>Automation - Reporting</span>
+          <h2>The reports that run themselves.</h2>
+          <p>Alongside the two agents, the business's recurring reports moved off copy-and-paste and onto a schedule.</p>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k" style="color:var(--violet)">Google Sheets</span><h3>Six report blocks in Apps Script</h3><p>Six financial and technician report blocks are generated automatically in Google Sheets with Apps Script, instead of being rebuilt by hand.</p></div>
+          <div class="card"><span class="k" style="color:var(--violet)">Reviews</span><h3>Google Business Profile history</h3><p>Review history from Google Business Profile is pulled into the same reporting, so reputation sits next to the numbers.</p></div>
+          <div class="card"><span class="k" style="color:var(--violet)">Reliability</span><h3>Scheduled, retried, alerted</h3><p>Runs happen on a schedule, retry when an upstream call fails, and send a notification when a run still does not complete.</p></div>
+        </div>
+        <div class="stack">
+          <span class="chip">Google Apps Script</span><span class="chip">Google Sheets</span><span class="chip">Google Business Profile API</span><span class="chip">Scheduled triggers</span>
+        </div>
+      </div>
+    </section>
+
     <section id="takeaway">
       <div class="wrap two-col fade">
         <div class="sec-head" style="margin:0;">
@@ -299,6 +347,15 @@
         <div>
           <p>The Handbook Agent proves grounding by <strong>retrieval</strong>: if it isn't in the cited context, the answer is a refusal. The Tekmetric Agent proves grounding by <strong>tool-use</strong>: every number traces back to a real, read-only API call the user is authorized to make.</p>
           <p class="muted">Same north star - a single-user agent you can trust with real, private data - reached from opposite directions. Together they cover the two dominant patterns for putting an LLM in front of a real dataset.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/everything-they-said/"><span class="dir">← Previous</span><span class="name">Everything They Said</span></a>
+          <a class="r" href="/ontario-money-trail/"><span class="dir">Next project →</span><span class="name">Ontario Money Trail</span></a>
         </div>
       </div>
     </section>

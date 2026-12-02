@@ -38,20 +38,20 @@ export default function Hero({ dark }) {
   }, []);
 
   return (
-    <section className="min-h-[85vh] flex flex-col justify-center px-8 md:px-16 pt-32 pb-20 relative overflow-hidden">
+    <section className="min-h-[85vh] flex flex-col justify-center px-5 sm:px-8 md:px-16 pt-28 md:pt-32 pb-16 md:pb-20 relative overflow-hidden">
       <DottedSurface dark={dark} />
       <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
 {/* Hero Text */}
         <div className="lg:col-span-7 order-2 lg:order-1">
           <div className="space-y-4">
             <span
-              className="font-mono text-xs tracking-[0.5em] uppercase text-muted-foreground stagger-item"
+              className="block font-mono text-[10px] sm:text-xs tracking-[0.35em] sm:tracking-[0.5em] uppercase text-muted-foreground stagger-item"
               style={{ animationDelay: "0.1s" }}
             >
-              Software Engineer · AI Builder
+              Senior Software Developer · AI Builder
             </span>
             <h1
-              className="text-6xl md:text-8xl lg:text-9xl font-serif leading-[0.9] tracking-tighter stagger-item mt-8"
+              className="text-[3.4rem] min-[400px]:text-6xl md:text-8xl lg:text-9xl font-serif leading-[0.9] tracking-tighter stagger-item mt-8"
               style={{ animationDelay: "0.2s" }}
             >
               Building <br />
@@ -62,10 +62,26 @@ export default function Hero({ dark }) {
               className="max-w-md text-muted-foreground mt-12 leading-relaxed stagger-item"
               style={{ animationDelay: "0.3s" }}
             >
-              A software engineer and AI builder. I design, build, and ship
-              AI-powered software end to end, turning raw ideas into working
-              products with LLMs, agents, and the right tools for the job.
+              Senior Software Developer at Tangerine, building client onboarding:
+              identity verification, fraud screening and vendor integrations on
+              Google Cloud. Outside work I build AI agents, MCP servers and
+              production pipelines, and ship them end to end.
             </p>
+            <div
+              className="flex flex-wrap gap-x-8 gap-y-4 pt-8 stagger-item"
+              style={{ animationDelay: "0.35s" }}
+            >
+              {[
+                ["Nov 2026", "Tangerine Business app launch"],
+                ["7 vendors", "Identity + fraud integrations"],
+                ["10 projects", "Agents, data, web, games"],
+              ].map(([n, t]) => (
+                <div key={t} className="min-w-[8.5rem]">
+                  <div className="font-serif text-2xl md:text-3xl">{n}</div>
+                  <div className="font-mono text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-muted-foreground mt-1">{t}</div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -76,7 +92,7 @@ export default function Hero({ dark }) {
             style={{ animationDelay: "0.4s" }}
           >
             <img
-              alt="Developer Portrait"
+              alt="Samir Nazim"
               className="w-full h-full object-cover contrast-[0.95] brightness-105"
               src="/selfie.jpg"
             />

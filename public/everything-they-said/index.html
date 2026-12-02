@@ -130,6 +130,34 @@
 
       .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
       .fade.in { opacity: 1; transform: none; }
+
+      /* Added 2026-12: shared next-project links and small-screen spacing */
+      .next { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .next a { display: block; border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; background: var(--card); transition: all .4s var(--ease); }
+      .next a:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+      .next .dir { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+      .next .name { font-family: var(--serif); font-size: 26px; margin-top: 8px; display: block; }
+      .next a.r { text-align: right; }
+      .flow.cols4 { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 860px) { .flow.cols4 { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) {
+        .wrap { padding: 0 20px; }
+        header { padding: 116px 0 40px; }
+        section { padding: 64px 0; }
+        .sec-head { margin-bottom: 36px; }
+        .cover { margin-top: 40px; border-radius: 14px; }
+        .stats { margin-top: 36px; }
+        .stat { padding: 20px 16px; }
+        .flow, .flow.cols4 { grid-template-columns: 1fr; }
+        .card { padding: 22px; }
+        .next { grid-template-columns: 1fr; }
+        .next a.r { text-align: left; }
+        .back, .navlink { font-size: 10px; letter-spacing: 0.1em; }
+        .navlink { padding: 7px 12px; }
+        .eyebrow { gap: 12px; }
+        .eyebrow .line { width: 28px; }
+        .label { letter-spacing: 0.25em; }
+      }
     </style>
   </head>
   <body>
@@ -144,7 +172,7 @@
       <div class="wrap">
         <div class="eyebrow">
           <span class="line"></span>
-          <span class="label">AI / Creative Tooling · Solo Build · 2025</span>
+          <span class="label">AI / Creative Tooling · YouTube Podcast Clipper · Solo Build</span>
         </div>
         <h1>Everything<br />They Said</h1>
         <p class="lede">
@@ -180,7 +208,7 @@
         <div>
           <p>
             "Compile clips of Dario Amodei talking about software engineering." From that one sentence, the agent
-            searches YouTube for real interviews, reads their transcripts, proposes a clip plan for approval,
+            searches YouTube for real interviews, reads their transcripts, plans the clips,
             downloads only the exact ranges it needs, and renders a broadcast-ready cut.
           </p>
           <p class="muted">
@@ -203,7 +231,7 @@
         <div class="flow">
           <div class="fstep"><span class="num">01</span><h4>Search</h4><p>Runs multiple query variants, dedupes, and ranks interviews by views, subs, and duration.</p><span class="tool">yt-dlp · search</span></div>
           <div class="fstep"><span class="num">02</span><h4>Read transcripts</h4><p>Pulls timestamped transcripts and finds the strongest on-topic segments.</p><span class="tool">transcript api</span></div>
-          <div class="fstep"><span class="num">03</span><h4>Plan + approve</h4><p>Presents a quoted, timestamped clip plan and waits for explicit human sign-off.</p><span class="tool">approval gate</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Plan</h4><p>Builds a quoted, timestamped clip plan. It began with a human sign-off gate; it now cuts clips on its own, and the finished compilation still gets editorial review.</p><span class="tool">clip plan</span></div>
           <div class="fstep"><span class="num">04</span><h4>Clip ranges</h4><p>Downloads only the approved time ranges - never the full source video.</p><span class="tool">yt-dlp · range</span></div>
           <div class="fstep"><span class="num">05</span><h4>Stitch</h4><p>Normalizes and concatenates clips into one finished, ordered compilation.</p><span class="tool">ffmpeg · concat</span></div>
         </div>
@@ -323,7 +351,7 @@
           <h2>Reference embeddings, frame by frame.</h2>
           <p>The check runs as a warm-model HTTP service: InsightFace's <code>buffalo_l</code> loads once on startup and stays resident, so verifying hundreds of candidate clips never pays the model-load cost twice.</p>
         </div>
-        <div class="flow" style="grid-template-columns:repeat(4,1fr);">
+        <div class="flow cols4">
           <div class="fstep"><span class="num">01</span><h4>Reference set</h4><p>Reads every photo in <code>references/&lt;person&gt;/</code>, detects the largest face in each, and stores its embedding.</p><span class="tool">multi-image</span></div>
           <div class="fstep"><span class="num">02</span><h4>Sample the clip</h4><p>Pulls 8 evenly-spaced frames and detects every face present in each one.</p><span class="tool">detect all faces</span></div>
           <div class="fstep"><span class="num">03</span><h4>Cosine match</h4><p>Each face is scored against all reference embeddings; the best similarity wins, short-circuiting on a strong hit.</p><span class="tool">≥ 0.40</span></div>
@@ -374,6 +402,15 @@
           <span class="chip">h264_nvenc (CUDA)</span>
           <span class="chip">face recognition</span>
           <span class="chip">Vanilla JS UI</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/content-factory/"><span class="dir">← Previous</span><span class="name">YouTube Content Factory</span></a>
+          <a class="r" href="/local-first-agents/"><span class="dir">Next project →</span><span class="name">Integrity 1st Automotive</span></a>
         </div>
       </div>
     </section>

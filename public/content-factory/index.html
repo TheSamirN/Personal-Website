@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Content Factory - Agent-driven 3D video pipeline</title>
+    <meta name="description" content="An agent-driven production pipeline that turns research into rendered 3D video essays, with a shot-board review loop where notes on each frame feed the next render." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏭</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>
+      :root { --accent: #fbbf24; --accent-2: #8b5cf6; }
+      .board { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+      .shot { aspect-ratio: 16 / 10; border: 1px solid var(--border); border-radius: 10px; position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.01)); }
+      .shot span { position: absolute; left: 0; right: 0; bottom: 0; padding: 4px 8px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: rgba(255,255,255,0.75); background: rgba(0,0,0,0.4); }
+      .shot.noted { border-color: rgba(251,191,36,0.6); }
+      .shot.noted::after { content: 'NOTE'; position: absolute; top: 6px; right: 6px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; padding: 2px 6px; border-radius: 999px; background: var(--amber); color: #1a1405; }
+      .notebox { margin-top: 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 860px) { .board { grid-template-columns: repeat(4, 1fr); } .notebox { grid-template-columns: 1fr; } }
+      @media (max-width: 480px) { .board { grid-template-columns: repeat(3, 1fr); } }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">AI Agents · 3D Video Pipeline · Solo Build</span>
+        </div>
+        <h1>YouTube<br />Content Factory</h1>
+        <p class="lede">
+          An <strong>agent-driven production pipeline</strong> that turns research into rendered <strong>3D video
+          essays</strong>. Agent workflows handle research, scripting and assets, a <strong>three.js renderer</strong>
+          assembles the cut, and every render publishes a numbered <strong>shot board</strong> where notes on each
+          frame feed the next render.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#pipeline">See the pipeline ↓</a>
+          <a class="btn ghost" href="#review">The review loop</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1600" height="900" src="/content-factory/cover.svg" alt="Diagram: research, script, assets, render and review stages, with review notes looping back into the next render, above a grid of numbered shots" />
+        </figure>
+
+        <div class="stats">
+          <div class="stat"><div class="n">5 stages</div><div class="t">Research → review</div></div>
+          <div class="stat"><div class="n">19 clips</div><div class="t">Rigged character animations</div></div>
+          <div class="stat"><div class="n">1 frame</div><div class="t">Per cut on the shot board</div></div>
+          <div class="stat"><div class="n">three.js</div><div class="t">Renders the final cut</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">01 - The idea</span>
+          <h2>Treat a video like a build.</h2>
+        </div>
+        <div>
+          <p>
+            A CI pipeline turns commits into a release and tells you exactly what broke. The Content Factory does the
+            same for video: a research file goes in, a rendered cut comes out, and review notes go back in as the input
+            to the next build.
+          </p>
+          <p class="muted">
+            The point is the factory, not any single video. Each stage has its own agent workflow and its own written
+            rules, so a new topic reuses the whole line: the research method, the script structure, the character,
+            the renderer and the review loop.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - The pipeline</span>
+          <h2>Five stages, one loop.</h2>
+          <p>Each stage hands a concrete artifact to the next: a research file, a script, assets, a render, and a board of notes.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num">01</span><h4>Research</h4><p>Agents gather primary evidence first, log it in a tracker and a research file, and only then look for outside sources.</p><span class="tool">research workflow</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Script</h4><p>A written playbook turns the evidence into one thesis and a chain of beats, with every number checked against its source.</p><span class="tool">script playbook</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Assets</h4><p>A rigged 3D guide character from Meshy with 19 animation clips, plus audio generated with Hugging Face models.</p><span class="tool">Meshy · Hugging Face</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Render</h4><p>A three.js renderer stages the character and shots and assembles the final cut.</p><span class="tool">three.js</span></div>
+          <div class="fstep loop"><span class="num">05</span><h4>Review</h4><p>Each render publishes a numbered shot board. Notes per frame are saved and feed the next render.</p><span class="tool">shot board → next render</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="review">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - The review loop</span>
+          <h2>Notes on frames, not on timestamps.</h2>
+          <p>Scrubbing a video to say "the bit around 2:14" is slow and vague. Every render instead publishes a shot board with one frame per cut, numbered in order. I leave a typed or dictated note on any frame, the notes save to a shared database, and the next render picks them up.</p>
+        </div>
+        <div class="board" aria-label="Diagram of a shot board: numbered frames, some with notes">
+          <div class="shot"><span>SHOT 01</span></div><div class="shot"><span>SHOT 02</span></div><div class="shot noted"><span>SHOT 03</span></div>
+          <div class="shot"><span>SHOT 04</span></div><div class="shot"><span>SHOT 05</span></div><div class="shot"><span>SHOT 06</span></div>
+          <div class="shot noted"><span>SHOT 07</span></div><div class="shot"><span>SHOT 08</span></div><div class="shot"><span>SHOT 09</span></div>
+          <div class="shot"><span>SHOT 10</span></div><div class="shot noted"><span>SHOT 11</span></div><div class="shot"><span>SHOT 12</span></div>
+        </div>
+        <p class="caption">Diagram of the board layout. Each tile is one cut of the render.</p>
+        <div class="notebox">
+          <div class="card"><span class="k">01 · Publish</span><h3>One frame per cut</h3><p>The renderer exports a still for every cut and lays them out in order, so the whole film reads at a glance.</p></div>
+          <div class="card"><span class="k">02 · Annotate</span><h3>Typed or dictated</h3><p>A note is attached to a shot number, which makes it precise enough for an agent to act on without guessing.</p></div>
+          <div class="card"><span class="k">03 · Apply</span><h3>Saved, then rendered</h3><p>Notes persist in a shared database and become the change list for the next render, which publishes a fresh board.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="playbook">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">04 - The script playbook</span>
+            <h2>Rules an agent can follow.</h2>
+          </div>
+          <p class="muted">The scripting stage runs on a written playbook rather than a loose prompt. It came out of a first draft that was well researched but had no spine: every section was true, and you could shuffle them without breaking anything.</p>
+          <p class="muted">The fix was structural, so the rules are structural. They are short enough for an agent to check its own draft against.</p>
+        </div>
+        <ul class="checks" style="grid-template-columns:1fr;">
+          <li><span class="i">01</span>Collect your own evidence before reading anyone else's.</li>
+          <li><span class="i">02</span>Find the one thing that changes in the evidence; that is the thesis.</li>
+          <li><span class="i">03</span>A thesis must fit in two sentences, explain three observations, and be capable of being wrong.</li>
+          <li><span class="i">04</span>Join every pair of beats with "therefore" or "but". If only "and" fits, cut the beat.</li>
+          <li><span class="i">05</span>At most one outside source per beat. Cut the rest.</li>
+          <li><span class="i">06</span>Answer the strongest counterargument where the viewer would raise it.</li>
+          <li><span class="i">07</span>Verify every number against its source before recording.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - Engineering choices</span>
+          <h2>Why it is built this way.</h2>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k">Renderer</span><h3>three.js over path tracing</h3><p>Blender Cycles was tested for hero stills. A real-time three.js renderer was chosen for the full film because it renders far faster on a laptop, which keeps the review loop tight.</p></div>
+          <div class="card"><span class="k">Character</span><h3>One rigged guide, many clips</h3><p>A single rigged character generated with Meshy carries 19 animation clips, so new scenes reuse the same performer instead of generating new assets each time.</p></div>
+          <div class="card"><span class="k">Human in the loop</span><h3>Agents build, a person directs</h3><p>Agents do the research, scripting, assets and renders. The shot board is where human judgment enters, frame by frame.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">06 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">Agent workflows</span><span class="chip">Agent skills</span><span class="chip">three.js</span>
+          <span class="chip">Meshy (rigging + animation)</span><span class="chip">Hugging Face audio models</span>
+          <span class="chip">Blender Cycles (tested)</span><span class="chip">Shared review database</span><span class="chip">Markdown playbooks</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/wstreams/"><span class="dir">← Previous</span><span class="name">wstreams</span></a>
+          <a class="r" href="/everything-they-said/"><span class="dir">Next project →</span><span class="name">Everything They Said</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">YouTube Content Factory · Agent pipeline</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Predikt - Claims, evidence and market data</title>
+    <meta name="description" content="AI research and prediction analytics that links attributed claims to supporting evidence and market data, with Claude-assisted extraction, semantic deduplication, outcome tracking and speaker scorecards." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>:root { --accent: #a78bfa; --accent-2: #22d3ee; }</style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">AI Research · Analytics · Data Pipelines</span>
+        </div>
+        <h1>Predikt</h1>
+        <p class="lede">
+          AI research and prediction analytics that links <strong>attributed claims</strong> to <strong>supporting
+          evidence</strong> and <strong>market data</strong>. Claude extracts who said what, every claim stays tied to
+          its source, and outcomes are tracked over time into speaker scorecards.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#pipeline">See the pipeline ↓</a>
+          <a class="btn ghost" href="#stack">Tech stack</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1600" height="900" src="/predikt/cover.svg" alt="Diagram: claim cards linked to source nodes, a market data chart with marked events, and speaker scorecard, outcome and deduplication tiles" />
+        </figure>
+
+        <div class="stats">
+          <div class="stat"><div class="n">Claude</div><div class="t">Assisted claim extraction</div></div>
+          <div class="stat"><div class="n">Qdrant</div><div class="t">Semantic deduplication</div></div>
+          <div class="stat"><div class="n">Prefect</div><div class="t">Orchestrated flows</div></div>
+          <div class="stat"><div class="n">Async</div><div class="t">FastAPI backend</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="idea">
+      <div class="wrap two-col fade">
+        <div class="sec-head" style="margin:0;">
+          <span class="label">01 - The idea</span>
+          <h2>Who said what, and what happened next.</h2>
+        </div>
+        <div>
+          <p>
+            Public figures make confident calls all the time, and almost no one checks back. Predikt keeps a record: the claim, who made it, where, the evidence around it, and the market
+            data that followed.
+          </p>
+          <p class="muted">
+            It is an analytics and research tool. It tracks outcomes against evidence; it does not train a model or
+            give investment advice.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - The pipeline</span>
+          <h2>From a source to a scorecard.</h2>
+          <p>Prefect orchestrates each stage, so a failed step retries on its own instead of corrupting the rest of the run.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num">01</span><h4>Extract</h4><p>Claude pulls attributed claims out of source material, keeping the speaker and the exact source.</p><span class="tool">Claude</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Embed</h4><p>Each claim is embedded with Voyage AI and stored in Qdrant.</p><span class="tool">Voyage AI · Qdrant</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Deduplicate</h4><p>The same claim repeated across sources collapses into one, by meaning rather than exact wording.</p><span class="tool">semantic dedup</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Enrich</h4><p>Claims are enriched with the related market data.</p><span class="tool">market data</span></div>
+          <div class="fstep"><span class="num">05</span><h4>Track</h4><p>Evidence-backed outcome tracking rolls up into speaker scorecards and Recharts views.</p><span class="tool">scorecards</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="design">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - Design choices</span>
+          <h2>Attribution before analysis.</h2>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k">Attribution</span><h3>Every claim has a source</h3><p>Claims are stored with their speaker and source, because a scorecard is only as fair as the attribution under it.</p></div>
+          <div class="card"><span class="k">Deduplication</span><h3>Meaning, not strings</h3><p>Vector search in Qdrant catches the same prediction phrased differently, so one repeated talking point does not count ten times.</p></div>
+          <div class="card"><span class="k">Reliability</span><h3>Orchestrated, observable</h3><p>Prefect flows with retries, an async FastAPI service on PostgreSQL through SQLAlchemy, and health checks on the moving parts.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">FastAPI (async)</span><span class="chip">Python</span>
+          <span class="chip">Claude</span><span class="chip">PostgreSQL</span><span class="chip">SQLAlchemy</span><span class="chip">Prefect</span>
+          <span class="chip">Voyage AI</span><span class="chip">Qdrant</span><span class="chip">yfinance</span><span class="chip">Recharts</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/eat-routes/"><span class="dir">← Previous</span><span class="name">Eat Routes</span></a>
+          <a class="r" href="/Memex/"><span class="dir">Next project →</span><span class="name">Memex</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">Predikt · Research analytics</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

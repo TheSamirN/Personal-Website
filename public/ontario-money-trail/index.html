@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ontario Money Trail - Public-records analytics and entity resolution</title>
+    <meta name="description" content="A Python/SQLite ETL pipeline that unifies 1.1 million Ontario public records across government payments, political contributions, lobbying and salary disclosures, with conservative entity resolution behind a 98% precision gate." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>
+      :root { --accent: #34d399; --accent-2: #22d3ee; }
+      .sources { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+      .src { border: 1px solid var(--border); border-radius: 14px; padding: 22px 18px; background: var(--card); }
+      .src .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; margin-right: 10px; }
+      .src h4 { font-family: var(--sans); font-weight: 600; font-size: 14px; display: flex; align-items: center; }
+      .src p { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+      @media (max-width: 860px) { .sources { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 480px) { .sources { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">Data Engineering · Entity Resolution · Public Records</span>
+        </div>
+        <h1>Ontario<br />Money Trail</h1>
+        <p class="lede">
+          Public-records analytics across Ontario <strong>government payments, political contributions, lobbying and
+          salary disclosures</strong>. A Python/SQLite ETL pipeline unifies <strong>1.1 million records</strong>, keeps
+          file- and row-level provenance for every one, and links the same people and organizations across sources
+          with entity resolution that is built to be conservative.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#pipeline">See the pipeline ↓</a>
+          <a class="btn ghost" href="#precision">Why precision first</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1600" height="900" src="/ontario-money-trail/cover.svg" alt="Diagram: four public-record sources flowing into a resolved entity, then through a 98% precision gate" />
+        </figure>
+
+        <div class="stats">
+          <div class="stat"><div class="n">1.1M</div><div class="t">Public records unified</div></div>
+          <div class="stat"><div class="n">4</div><div class="t">Record types</div></div>
+          <div class="stat"><div class="n">100%</div><div class="t">Precision on benchmark</div></div>
+          <div class="stat"><div class="n">97.7%</div><div class="t">Recall on benchmark</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="problem">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">01 - The problem</span>
+          <h2>Four registries, no shared key.</h2>
+          <p>Each source is published separately, in its own format, with names written however the filer wrote them. Following money across them means deciding, record by record, whether two names are the same person or organization.</p>
+        </div>
+        <div class="sources">
+          <div class="src"><h4><span class="dot" style="background:var(--teal)"></span>Government payments</h4><p>Who the province paid, and how much.</p></div>
+          <div class="src"><h4><span class="dot" style="background:var(--violet)"></span>Political contributions</h4><p>Who gave to which party or candidate.</p></div>
+          <div class="src"><h4><span class="dot" style="background:var(--amber)"></span>Lobbying</h4><p>Who registered to lobby, and for whom.</p></div>
+          <div class="src"><h4><span class="dot" style="background:var(--red)"></span>Salary disclosures</h4><p>Public-sector salaries above the disclosure threshold.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - The pipeline</span>
+          <h2>Acquire, load, resolve, check, review.</h2>
+          <p>Every record keeps a pointer back to the source file and row it came from, so any link the system makes can be traced and checked by hand.</p>
+        </div>
+        <div class="flow">
+          <div class="fstep"><span class="num">01</span><h4>Acquire</h4><p>Downloads the public datasets, using Playwright where a registry has to be navigated like a person would.</p><span class="tool">Playwright</span></div>
+          <div class="fstep"><span class="num">02</span><h4>Load</h4><p>A Python ETL normalizes each source into SQLite and stores file- and row-level provenance.</p><span class="tool">Python · SQLite</span></div>
+          <div class="fstep"><span class="num">03</span><h4>Resolve</h4><p>Deterministic matching first, then conservative fuzzy matching for what is left.</p><span class="tool">entity resolution</span></div>
+          <div class="fstep"><span class="num">04</span><h4>Check</h4><p>Reconciliation checks run on the loaded data, and a 98% precision gate holds matching quality.</p><span class="tool">precision gate</span></div>
+          <div class="fstep"><span class="num">05</span><h4>Review</h4><p>A read-only FastAPI dashboard shows cross-source timelines and queues uncertain links for a person.</p><span class="tool">FastAPI</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="precision">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">03 - Precision first</span>
+            <h2>A wrong link is worse than a missed one.</h2>
+          </div>
+          <p class="muted">In this domain a false match can tie a person to money they never touched. So the resolver is tuned to refuse when unsure: a missed link stays a lead for human review, while a wrong link would be a false statement.</p>
+          <p class="muted">That choice is enforced, not hoped for: the resolver runs behind a 98% precision gate, measured against a labeled benchmark.</p>
+        </div>
+        <div>
+          <div class="grid2">
+            <div class="param"><span class="k">Gate</span><div class="v">≥ 98%</div><small>The precision the resolver must hold.</small></div>
+            <div class="param"><span class="k">Precision</span><div class="v">100%</div><small>No false links on the labeled benchmark.</small></div>
+            <div class="param"><span class="k">Recall</span><div class="v">97.7%</div><small>Share of true links the resolver found.</small></div>
+            <div class="param"><span class="k">Benchmark</span><div class="v">182 pairs</div><small>Labeled record pairs used to measure the resolver.</small></div>
+          </div>
+          <p class="note" style="margin-top:20px;">These figures are measured on the 182-pair labeled benchmark. They describe the resolver, not general accuracy across every record, and a link between records is a <b>lead for review, not evidence of wrongdoing</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="dashboard">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - The dashboard</span>
+          <h2>Read-only by design.</h2>
+          <p>The FastAPI dashboard can only read. It answers "what does the public record say about this entity?" and leaves every uncertain call to a person.</p>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k">Timelines</span><h3>Cross-source history</h3><p>One timeline per resolved entity, mixing payments, contributions, lobbying registrations and salaries in date order.</p></div>
+          <div class="card"><span class="k">Review queues</span><h3>Humans decide the edge cases</h3><p>Links the resolver will not make on its own wait in a queue for a person to accept or reject.</p></div>
+          <div class="card"><span class="k">Provenance</span><h3>Every row traceable</h3><p>Provenance is kept for every row, so each fact can be traced to its source file and checked against the original publication.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">Python</span><span class="chip">SQLite</span><span class="chip">ETL</span><span class="chip">Entity resolution</span>
+          <span class="chip">Fuzzy matching</span><span class="chip">Reconciliation checks</span><span class="chip">Labeled benchmark</span>
+          <span class="chip">FastAPI</span><span class="chip">Playwright</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/local-first-agents/"><span class="dir">← Previous</span><span class="name">Integrity 1st Automotive</span></a>
+          <a class="r" href="/silly-games/"><span class="dir">Next project →</span><span class="name">Silly Games</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">Ontario Money Trail · Public records</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.08 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

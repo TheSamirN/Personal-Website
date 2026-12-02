@@ -142,6 +142,34 @@
 
       .fade { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
       .fade.in { opacity: 1; transform: none; }
+
+      /* Added 2026-12: shared next-project links and small-screen spacing */
+      .next { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .next a { display: block; border: 1px solid var(--border); border-radius: 16px; padding: 26px 28px; background: var(--card); transition: all .4s var(--ease); }
+      .next a:hover { border-color: rgba(255,255,255,0.3); transform: translateY(-2px); }
+      .next .dir { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); }
+      .next .name { font-family: var(--serif); font-size: 26px; margin-top: 8px; display: block; }
+      .next a.r { text-align: right; }
+      .flow.cols4 { grid-template-columns: repeat(4, 1fr); }
+      @media (max-width: 860px) { .flow.cols4 { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 560px) {
+        .wrap { padding: 0 20px; }
+        header { padding: 116px 0 40px; }
+        section { padding: 64px 0; }
+        .sec-head { margin-bottom: 36px; }
+        .cover { margin-top: 40px; border-radius: 14px; }
+        .stats { margin-top: 36px; }
+        .stat { padding: 20px 16px; }
+        .flow, .flow.cols4 { grid-template-columns: 1fr; }
+        .card { padding: 22px; }
+        .next { grid-template-columns: 1fr; }
+        .next a.r { text-align: left; }
+        .back, .navlink { font-size: 10px; letter-spacing: 0.1em; }
+        .navlink { padding: 7px 12px; }
+        .eyebrow { gap: 12px; }
+        .eyebrow .line { width: 28px; }
+        .label { letter-spacing: 0.25em; }
+      }
     </style>
   </head>
   <body>
@@ -355,6 +383,15 @@
           <span class="chip">CUDA</span>
           <span class="chip">pytest</span>
           <span class="chip">PowerShell</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/Memex/"><span class="dir">← Previous</span><span class="name">Memex</span></a>
+          <a class="r" href="/wstreams/"><span class="dir">Next project →</span><span class="name">wstreams</span></a>
         </div>
       </div>
     </section>

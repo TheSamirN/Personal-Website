@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Silly Games - An agent-run mobile game factory</title>
+    <meta name="description" content="A one-person mobile game studio run as a factory: AI agents build Godot and web games from shared playbooks, a starter template and a strict verify loop, with 3D assets from Meshy and Android builds." />
+    <meta name="theme-color" content="#0d0d0d" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍔</text></svg>" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/project-page.css" />
+    <style>
+      :root { --accent: #f59e0b; --accent-2: #fb7185; }
+      .game-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 18px; margin-bottom: 18px; }
+      .game-head h3 { font-size: clamp(26px, 3.6vw, 36px); }
+      .tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+      .light { background: #f4efe7; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="back" href="/">← Samir Nazim</a>
+        <a class="navlink" href="/#projects">All Projects</a>
+      </div>
+    </nav>
+
+    <header>
+      <div class="wrap">
+        <div class="eyebrow">
+          <span class="line"></span>
+          <span class="label">Game Factory · Agent-Built · Android</span>
+        </div>
+        <h1>Silly Games</h1>
+        <p class="lede">
+          A one-person mobile game studio <strong>run as a factory</strong>. AI agents do most of the building,
+          working from shared playbooks, a starter Godot template and a strict <strong>verify loop</strong> of
+          tests, a robot player and screenshots. I direct the design and play every build, because only a person
+          can say whether it is fun.
+        </p>
+        <div class="cta-row">
+          <a class="btn primary" href="#factory">How the factory works ↓</a>
+          <a class="btn ghost" href="#games">The games</a>
+        </div>
+
+        <figure class="cover">
+          <img width="1600" height="900" src="/silly-games/cover.jpg" alt="The Butcher Shop title screen next to a 3D burger restaurant and three burger models from Burger Vault" />
+        </figure>
+
+        <div class="stats">
+          <div class="stat"><div class="n">2 games</div><div class="t">Godot 3D · web + Android</div></div>
+          <div class="stat"><div class="n">102 tests</div><div class="t">Plus a robot player</div></div>
+          <div class="stat"><div class="n">185 → 47 MB</div><div class="t">Android build slimmed</div></div>
+          <div class="stat"><div class="n">Meshy</div><div class="t">Rigged 3D assets</div></div>
+        </div>
+      </div>
+    </header>
+
+    <section id="factory">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">01 - The factory</span>
+          <h2>One repository, one routine.</h2>
+          <p>Every game lives in one repository with the playbooks it shares. Every working session, by any agent, follows the same six steps, so nothing I ask for is lost and every lesson is written down.</p>
+        </div>
+        <div class="flow cols3">
+          <div class="fstep"><span class="num">01</span><h4>Start</h4><p>Pull, then read the factory rules, the running to-do list, the lessons learned and the game's own docs.</p></div>
+          <div class="fstep"><span class="num">02</span><h4>Capture</h4><p>Anything new I ask for goes into the to-do list straight away, in my words, with a status.</p></div>
+          <div class="fstep"><span class="num">03</span><h4>Save point</h4><p>Commit before changing anything, and push. No force-pushes, no rewritten history.</p></div>
+          <div class="fstep"><span class="num">04</span><h4>Build and verify</h4><p>After every change: run the tests, screenshot the running game, scan the log for errors.</p></div>
+          <div class="fstep"><span class="num">05</span><h4>Play check</h4><p>I play the build on the PC, and on my phone at each gate of the build plan.</p></div>
+          <div class="fstep"><span class="num">06</span><h4>Close</h4><p>Update the devlog, the lessons learned, any playbook whose steps changed, and the to-do list.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="verify">
+      <div class="wrap two-col fade">
+        <div>
+          <div class="sec-head" style="margin-bottom:28px;">
+            <span class="label">02 - The verify loop</span>
+            <h2>Never trust exit code 0.</h2>
+          </div>
+          <p class="muted">Headless Godot can exit cleanly after a script fails to parse, and still start the game and take a normal screenshot. Agents that read only the exit code would ship broken builds.</p>
+          <p class="muted">So a run passes only when the log shows the expected start banner and marker lines and contains no error lines, and one command checks the whole game in five stages.</p>
+        </div>
+        <div class="flow stack">
+          <div class="fstep"><span class="num">01</span><h4>Import</h4><p>Godot can read every file in the project.</p></div>
+          <div class="fstep"><span class="num">02</span><h4>Parse gate</h4><p>Every script and scene loads. Typed GDScript is enforced: an untyped declaration is a parse error.</p></div>
+          <div class="fstep"><span class="num">03</span><h4>Tests</h4><p>102 tests for the rules, the numbers, saving, controls, both camera views and the model slots.</p></div>
+          <div class="fstep"><span class="num">04</span><h4>Robot play</h4><p>A robot plays the real game for a few minutes and nothing may go wrong. A separate test has it finish the whole restaurant.</p></div>
+          <div class="fstep loop"><span class="num">05</span><h4>Screenshot</h4><p>The game starts and draws, and the picture is looked at. A good run ends with <code>VERIFY PASS</code>.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="games">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - The games</span>
+          <h2>Two games, two engines.</h2>
+          <p>The factory picks the tool per game: Godot for a 3D arcade game, and a web page drawn entirely in code, wrapped in a thin Android app, for a realistic first-person one.</p>
+        </div>
+
+        <div class="game-head"><h3>I Don't Even Like Burgers</h3><span class="tag">Godot 4.7 · 3D arcade idle</span></div>
+        <div class="two-col" style="gap:32px;">
+          <div>
+            <p>A grumpy hero who swears he does not like burgers collects them across a valley, carries them home, sells them, and spends the coins on gear you can see on him and on a restaurant that grows from a stand into a palace. Zones open behind gates, and burgers come in five levels.</p>
+            <p class="muted">The rules live in plain code with no scene, so tests and a robot player can run the whole economy in a second or two and report the pacing. The scene only shows what the rules announce.</p>
+          </div>
+          <div class="grid2" style="grid-template-columns:1fr 1fr;">
+            <div class="param"><span class="k">Restaurant</span><div class="v">8 stages</div><small>Each stage its own model.</small></div>
+            <div class="param"><span class="k">Burgers</span><div class="v">5 levels</div><small>Better ones in later zones.</small></div>
+            <div class="param"><span class="k">Gear</span><div class="v">5 tools · 6 packs</div><small>Worn on the hero as they are bought.</small></div>
+            <div class="param"><span class="k">Android</span><div class="v">47 MB</div><small>From 185 MB, by resizing and compressing model textures.</small></div>
+          </div>
+        </div>
+        <figure class="figure light" style="margin-top:24px;"><img width="1600" height="800" src="/silly-games/restaurant-stages.jpg" alt="Eight restaurant stages from a small stand to a burger palace" loading="lazy" /><figcaption>The eight restaurant stages, in the game's toy-box style.</figcaption></figure>
+        <div class="figs" style="margin-top:18px;">
+          <figure class="figure light"><img width="1800" height="360" src="/silly-games/burger-levels.jpg" alt="Five burger levels" loading="lazy" /><figcaption>The five burger levels.</figcaption></figure>
+          <figure class="figure light"><img width="1800" height="300" src="/silly-games/gear.jpg" alt="Collecting tools and backpacks the hero can buy" loading="lazy" /><figcaption>Tools and packs, each a model that appears on the hero when bought.</figcaption></figure>
+        </div>
+
+        <div class="game-head" style="margin-top:72px;"><h3>Butcher Shop</h3><span class="tag">Web page drawn in code · Android app</span></div>
+        <div class="two-col" style="gap:32px;">
+          <div>
+            <p>A first-person butcher shop. A customer walks in with an order slip; you pick the meat, trim the fat, place the knife and saw, then wrap the parcel. Nothing on screen measures the cut while you make it: the scale and the score card only speak once it is wrapped, so you get better by doing it.</p>
+            <p class="muted">Days add new meats, longer orders and a lunch rush, and a ledger keeps every day. The whole scene is drawn by code in one web page, and the same page is wrapped as a small Android app that runs smoothly on my phone.</p>
+          </div>
+          <ul class="checks" style="grid-template-columns:1fr;">
+            <li><span class="i">01</span>Four cuts of meat and sausages sold by weight, each cutting differently.</li>
+            <li><span class="i">02</span>Customers who queue, react and carry the parcel out.</li>
+            <li><span class="i">03</span>A test hook in the page lets an agent step time, play an order and aim the camera.</li>
+          </ul>
+        </div>
+        <div class="figs" style="margin-top:24px;">
+          <figure class="figure"><img width="1280" height="720" src="/silly-games/butcher-title.jpg" alt="Butcher Shop title screen: Cut it by eye" loading="lazy" /><figcaption>Title screen, rendered live in the browser.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/silly-games/butcher-play.jpg" alt="A customer stepping up to the counter in Butcher Shop" loading="lazy" /><figcaption>Day one: the first customer reaches the counter.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="assets">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">04 - The asset pipeline</span>
+          <h2>Generated, logged and checked by eye.</h2>
+        </div>
+        <div class="grid3">
+          <div class="card"><span class="k">Order of preference</span><h3>Library, script, then AI</h3><p>A free library asset first, then a Blender script, and an AI generator only after that. Models come from Meshy, rigged with their own animation clips.</p></div>
+          <div class="card"><span class="k">Ledger</span><h3>Every asset has a paper trail</h3><p>Each asset gets a line in the game's asset ledger: source, licence, plan, date and prompt. Nothing made on a non-commercial tier ships.</p></div>
+          <div class="card"><span class="k">Originality</span><h3>Our own characters</h3><p>All art is original. Prompts never name another studio's work, and every generated asset is checked by eye for resemblance before it is used.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">05 - Built with</span>
+          <h2>Tech stack.</h2>
+        </div>
+        <div class="stack">
+          <span class="chip">Godot 4.7</span><span class="chip">Typed GDScript</span><span class="chip">WebGL in one HTML page</span>
+          <span class="chip">Android export</span><span class="chip">Meshy</span><span class="chip">Blender scripts</span><span class="chip">Python (glTF tools)</span>
+          <span class="chip">PowerShell build scripts</span><span class="chip">Robot player</span><span class="chip">Git + GitHub releases</span><span class="chip">Agent playbooks</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="more">
+      <div class="wrap fade">
+        <div class="next">
+          <a href="/ontario-money-trail/"><span class="dir">← Previous</span><span class="name">Ontario Money Trail</span></a>
+          <a class="r" href="/eat-routes/"><span class="dir">Next project →</span><span class="name">Eat Routes</span></a>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="wrap">
+        <a class="back" href="/">← Back to portfolio</a>
+        <span class="label">Silly Games · Game factory</span>
+      </div>
+    </footer>
+
+    <script>
+      const io = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { threshold: 0.06 });
+      document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

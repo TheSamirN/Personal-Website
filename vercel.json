@@ -1,13 +1,88 @@
 {
   "rewrites": [
-    { "source": "/Memex", "destination": "/Memex/index.html" },
-    { "source": "/Memex/", "destination": "/Memex/index.html" },
-    { "source": "/home-splat", "destination": "/home-splat/index.html" },
-    { "source": "/home-splat/", "destination": "/home-splat/index.html" },
-    { "source": "/everything-they-said", "destination": "/everything-they-said/index.html" },
-    { "source": "/everything-they-said/", "destination": "/everything-they-said/index.html" },
-    { "source": "/local-first-agents", "destination": "/local-first-agents/index.html" },
-    { "source": "/local-first-agents/", "destination": "/local-first-agents/index.html" },
-    { "source": "/((?!Memex/|home-splat/|everything-they-said/|local-first-agents/).*)", "destination": "/index.html" }
+    {
+      "source": "/Memex",
+      "destination": "/Memex/index.html"
+    },
+    {
+      "source": "/Memex/",
+      "destination": "/Memex/index.html"
+    },
+    {
+      "source": "/home-splat",
+      "destination": "/home-splat/index.html"
+    },
+    {
+      "source": "/home-splat/",
+      "destination": "/home-splat/index.html"
+    },
+    {
+      "source": "/everything-they-said",
+      "destination": "/everything-they-said/index.html"
+    },
+    {
+      "source": "/everything-they-said/",
+      "destination": "/everything-they-said/index.html"
+    },
+    {
+      "source": "/local-first-agents",
+      "destination": "/local-first-agents/index.html"
+    },
+    {
+      "source": "/local-first-agents/",
+      "destination": "/local-first-agents/index.html"
+    },
+    {
+      "source": "/wstreams",
+      "destination": "/wstreams/index.html"
+    },
+    {
+      "source": "/wstreams/",
+      "destination": "/wstreams/index.html"
+    },
+    {
+      "source": "/content-factory",
+      "destination": "/content-factory/index.html"
+    },
+    {
+      "source": "/content-factory/",
+      "destination": "/content-factory/index.html"
+    },
+    {
+      "source": "/ontario-money-trail",
+      "destination": "/ontario-money-trail/index.html"
+    },
+    {
+      "source": "/ontario-money-trail/",
+      "destination": "/ontario-money-trail/index.html"
+    },
+    {
+      "source": "/silly-games",
+      "destination": "/silly-games/index.html"
+    },
+    {
+      "source": "/silly-games/",
+      "destination": "/silly-games/index.html"
+    },
+    {
+      "source": "/eat-routes",
+      "destination": "/eat-routes/index.html"
+    },
+    {
+      "source": "/eat-routes/",
+      "destination": "/eat-routes/index.html"
+    },
+    {
+      "source": "/predikt",
+      "destination": "/predikt/index.html"
+    },
+    {
+      "source": "/predikt/",
+      "destination": "/predikt/index.html"
+    },
+    {
+      "source": "/((?!Memex/|home-splat/|everything-they-said/|local-first-agents/|wstreams/|content-factory/|ontario-money-trail/|silly-games/|eat-routes/|predikt/).*)",
+      "destination": "/index.html"
+    }
   ]
 }
