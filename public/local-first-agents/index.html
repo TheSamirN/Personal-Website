@@ -182,7 +182,7 @@
 
         <div class="stats">
           <div class="stat"><div class="n">2 agents</div><div class="t">RAG · tool-use</div></div>
-          <div class="stat"><div class="n">~315K</div><div class="t">Repair orders · 15 shops</div></div>
+          <div class="stat"><div class="n">Live</div><div class="t">Tekmetric API · no data copy</div></div>
           <div class="stat"><div class="n">Top-8</div><div class="t">Cited retrieval</div></div>
           <div class="stat"><div class="n">Read-only</div><div class="t">Enforced in CI</div></div>
         </div>
@@ -201,7 +201,7 @@
           <tbody>
             <tr><td>Paradigm</td><td>Retrieval-augmented generation</td><td>LLM tool-use / function calling</td></tr>
             <tr><td>Grounded by</td><td>Top-8 cited handbook chunks</td><td>Live API reads, aggregated server-side</td></tr>
-            <tr><td>Data</td><td>~100-150 scraped articles</td><td>15 shops · ~315K repair orders</td></tr>
+            <tr><td>Data</td><td>~100-150 scraped articles</td><td>Live multi-shop Tekmetric data</td></tr>
             <tr><td>Stack</td><td>Python · FastAPI · ChromaDB</td><td>Node · Express · TypeScript · Postgres</td></tr>
             <tr><td>Model</td><td>Claude Haiku 4.5 · Voyage embeddings</td><td>Claude (tool-use loop) · Zod schemas</td></tr>
             <tr><td>Safety</td><td>Refuses anything not in the handbook</td><td>Read-only, scope-locked, can't scan everything</td></tr>
@@ -265,14 +265,14 @@
         <div class="sec-head">
           <span class="agent-tag"><span class="dot" style="background:var(--amber)"></span>Agent 02 - Tool-use</span>
           <h2>The Tekmetric Agent.</h2>
-          <p>A natural-language dashboard that lets a multi-shop auto-repair owner query <strong>15 shops and ~315K repair orders</strong> in plain English - streaming answers and live charts, while never being able to touch or over-scan the real business data.</p>
+          <p>A natural-language dashboard that lets a multi-shop auto-repair owner query <strong>every shop's repair orders</strong> in plain English - streaming answers and live charts, while never being able to touch or over-scan the real business data.</p>
         </div>
 
         <div class="two-col" style="align-items:start;">
           <div>
             <span class="label">The pivot</span>
             <h3 style="font-size:26px; margin:14px 0 16px;">Don't mirror the data. Query it live.</h3>
-            <p class="muted">The original plan was to mirror every shop into Postgres for fast SQL. After measuring real volume - ~315K repair orders that would take ~9 hours to bootstrap - that was scrapped.</p>
+            <p class="muted">The original plan was to mirror every shop into Postgres for fast SQL. After measuring the real volume and how long the first copy would take, that was scrapped.</p>
             <p class="muted">Instead, every question fans out to the <strong>live Tekmetric API</strong> and aggregates in JavaScript server-side. Claude only ever sees small aggregated summaries, never raw rows - which keeps token costs flat <em>and</em> the data fresh, with no sync to maintain.</p>
           </div>
           <div>
@@ -303,7 +303,7 @@
             <div class="card">
               <span class="k">03 · No full scans</span>
               <h3>Refuse-to-scan-everything</h3>
-              <p>The repair-orders tool throws unless given a server-side filter. Without it, one "show me all WIP" once pulled all 315K rows and ran for 12 minutes.</p>
+              <p>The repair-orders tool throws unless given a server-side filter. Without it, one "show me all WIP" once pulled every repair order and ran for minutes.</p>
             </div>
           </div>
         </div>
