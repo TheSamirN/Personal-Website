@@ -221,7 +221,6 @@ export default function Projects({ dark }) {
             <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">01 - Selected Works</span>
             <h2 className="text-4xl md:text-5xl font-serif mt-4">Featured <br />Projects</h2>
           </div>
-          <span className="font-mono text-[10px] tracking-widest uppercase text-muted-foreground pb-2">{featured.length + more.length} projects</span>
         </div>
 
         {/* Desktop View */}

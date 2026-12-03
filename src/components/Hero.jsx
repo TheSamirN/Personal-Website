@@ -67,21 +67,6 @@ export default function Hero({ dark }) {
               Google Cloud. Outside work I build AI agents, MCP servers and
               production pipelines, and ship them end to end.
             </p>
-            <div
-              className="flex flex-wrap gap-x-8 gap-y-4 pt-8 stagger-item"
-              style={{ animationDelay: "0.35s" }}
-            >
-              {[
-                ["Nov 2026", "Tangerine Business app launch"],
-                ["7 vendors", "Identity + fraud integrations"],
-                ["10 projects", "Agents, data, web, games"],
-              ].map(([n, t]) => (
-                <div key={t} className="min-w-[8.5rem]">
-                  <div className="font-serif text-2xl md:text-3xl">{n}</div>
-                  <div className="font-mono text-[9px] md:text-[10px] tracking-[0.2em] uppercase text-muted-foreground mt-1">{t}</div>
-                </div>
-              ))}
-            </div>
           </div>
         </div>
 

@@ -98,8 +98,8 @@
       <div class="wrap fade">
         <div class="sec-head">
           <span class="label">03 - The games</span>
-          <h2>Two games, two engines.</h2>
-          <p>The factory picks the tool per game: Godot for a 3D arcade game, and a web page drawn entirely in code, wrapped in a thin Android app, for a realistic first-person one.</p>
+          <h2>Two games and a storm.</h2>
+          <p>The factory picks the tool per game: Godot for a 3D arcade game, and a web page drawn entirely in code, wrapped in a thin Android app, for a realistic first-person one. The storm page is the experiment that method came from.</p>
         </div>
 
         <div class="game-head"><h3>I Don't Even Like Burgers</h3><span class="tag">Godot 4.7 · 3D arcade idle</span></div>
@@ -115,6 +115,11 @@
             <div class="param"><span class="k">Android</span><div class="v">47 MB</div><small>From 185 MB, by resizing and compressing model textures.</small></div>
           </div>
         </div>
+        <div class="phones" style="margin-top:32px;">
+          <figure class="phone"><video autoplay muted loop playsinline preload="metadata" width="540" height="960" poster="/silly-games/burger-carrying.jpg" aria-label="Gameplay: the hero fills his backpack with burgers in a meadow, then runs to the plaza to sell them"><source src="/silly-games/burger-carrying.mp4" type="video/mp4" /></video><figcaption>Fill the pack, then run it to the plaza to sell.</figcaption></figure>
+          <figure class="phone"><video autoplay muted loop playsinline preload="metadata" width="540" height="960" poster="/silly-games/burger-canyon.jpg" aria-label="Gameplay: the hero collects burgers in a sandy canyon zone and levels up"><source src="/silly-games/burger-canyon.mp4" type="video/mp4" /></video><figcaption>Collecting in the canyon, a later zone.</figcaption></figure>
+        </div>
+        <p class="caption" style="text-align:center;">Recorded straight from the game, with the robot player at the controls.</p>
         <figure class="figure light" style="margin-top:24px;"><img width="1600" height="800" src="/silly-games/restaurant-stages.jpg" alt="Eight restaurant stages from a small stand to a burger palace" loading="lazy" /><figcaption>The eight restaurant stages, in the game's toy-box style.</figcaption></figure>
         <div class="figs" style="margin-top:18px;">
           <figure class="figure light"><img width="1800" height="360" src="/silly-games/burger-levels.jpg" alt="Five burger levels" loading="lazy" /><figcaption>The five burger levels.</figcaption></figure>
@@ -133,9 +138,24 @@
             <li><span class="i">03</span>A test hook in the page lets an agent step time, play an order and aim the camera.</li>
           </ul>
         </div>
-        <div class="figs" style="margin-top:24px;">
-          <figure class="figure"><img width="1280" height="720" src="/silly-games/butcher-title.jpg" alt="Butcher Shop title screen: Cut it by eye" loading="lazy" /><figcaption>Title screen, rendered live in the browser.</figcaption></figure>
-          <figure class="figure"><img width="1280" height="720" src="/silly-games/butcher-play.jpg" alt="A customer stepping up to the counter in Butcher Shop" loading="lazy" /><figcaption>Day one: the first customer reaches the counter.</figcaption></figure>
+        <div class="phones" style="margin-top:32px;">
+          <figure class="phone"><video autoplay muted loop playsinline preload="metadata" width="540" height="1170" poster="/silly-games/butcher-arrive.jpg" aria-label="Gameplay: the title screen, the doors open, and the first customer walks up to the counter with her order"><source src="/silly-games/butcher-arrive.mp4" type="video/mp4" /></video><figcaption>Doors open and the first customer orders.</figcaption></figure>
+          <figure class="phone"><video autoplay muted loop playsinline preload="metadata" width="468" height="1012" poster="/silly-games/butcher-cut.jpg" aria-label="Gameplay: the ribeye goes to the block, the knife saws through a steak, and the parcel is wrapped and weighed"><source src="/silly-games/butcher-cut.mp4" type="video/mp4" /></video><figcaption>Cut by eye, wrap, then the scale speaks.</figcaption></figure>
+        </div>
+        <p class="caption" style="text-align:center;">Recorded from the page itself, stepping the game's own clock one frame at a time.</p>
+
+        <div class="game-head" style="margin-top:72px;"><h3>Storm at Sea</h3><span class="tag">Experiment · drawn in code</span></div>
+        <div class="two-col" style="gap:32px;">
+          <div>
+            <p>A night storm seen from a ship's deck, drawn entirely by code in one web page: the sea, the rain, the spray over the bow and the lightning. You drag to look around and pinch to zoom.</p>
+          </div>
+          <p class="muted">It is where the butcher shop's method started. The whole scene lives in code, and the page carries hooks an agent can use to step time, aim the camera, and set off lightning or a bow slam, which is how these pictures were taken.</p>
+        </div>
+        <figure class="figure" style="margin-top:24px;"><video autoplay muted loop playsinline preload="metadata" width="960" height="540" poster="/silly-games/storm-calm.jpg" aria-label="The storm at sea from the ship deck: rain, heavy waves and spray breaking over the bow"><source src="/silly-games/storm-clip.mp4" type="video/mp4" /></video><figcaption>Spray breaks over the bow, then lightning.</figcaption></figure>
+        <div class="figs three" style="margin-top:18px;">
+          <figure class="figure"><img width="1280" height="720" src="/silly-games/storm-bow.jpg" alt="Spray from a wave breaking over the bow fills the deck" loading="lazy" /><figcaption>A bow slam.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/silly-games/storm-side.jpg" alt="Looking over the ship's rail at the dark sea, with a life ring and a coiled rope on deck" loading="lazy" /><figcaption>Over the rail.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/silly-games/storm-lightning.jpg" alt="The wet deck under the mast light, with waves beyond the rail" loading="lazy" /><figcaption>The deck under the mast light.</figcaption></figure>
         </div>
       </div>
     </section>
@@ -189,6 +209,13 @@
         es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
       }, { threshold: 0.06 });
       document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+      // Clips play only while on screen, and not at all for people who ask for less motion.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clips = document.querySelectorAll('video[autoplay]');
+      const vo = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (still) return; if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); });
+      }, { threshold: 0.2 });
+      clips.forEach((v) => { if (still) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } vo.observe(v); });
     </script>
   </body>
 </html>

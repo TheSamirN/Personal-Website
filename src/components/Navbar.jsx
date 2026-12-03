@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Home, Briefcase, Clock, GraduationCap, Mail, Sun, Moon, Github, Linkedin } from 'lucide-react'
+import { Home, Briefcase, Clock, Mail, Sun, Moon, Github, Linkedin } from 'lucide-react'
 import Switch from './Switch'
 
 const menuItems = [
@@ -24,13 +24,6 @@ const menuItems = [
     href: '#experience',
     gradient: 'radial-gradient(circle, rgba(34,197,94,0.15) 0%, rgba(22,163,74,0.06) 50%, rgba(21,128,61,0) 100%)',
     iconColor: 'text-green-500',
-  },
-  {
-    icon: <GraduationCap className="h-4 w-4" />,
-    label: 'Education',
-    href: '#education',
-    gradient: 'radial-gradient(circle, rgba(168,85,247,0.15) 0%, rgba(147,51,234,0.06) 50%, rgba(126,34,206,0) 100%)',
-    iconColor: 'text-purple-500',
   },
   {
     icon: <Mail className="h-4 w-4" />,

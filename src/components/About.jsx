@@ -31,7 +31,7 @@ export default function About() {
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col md:flex-row gap-12 md:gap-16">
           <div className="md:w-1/3">
-            <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">04 - Approach</span>
+            <span className="font-mono text-xs tracking-widest uppercase text-muted-foreground">03 - Approach</span>
             <h2 className="text-4xl md:text-5xl font-serif mt-4">Engineering, Accelerated by AI.</h2>
           </div>
           <div className="md:w-2/3 space-y-12">

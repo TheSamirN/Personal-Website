@@ -6,9 +6,6 @@ const timeline = [
     team: 'Client onboarding',
     type: 'Full-Time',
     current: true,
-    summary:
-      'Part of the initial team that launched the Tangerine Business app in November 2026. I build its onboarding: identity verification and fraud screening across seven vendors, Java/Spring Boot integrations with core banking systems, and the GCP monitoring and on-call work that keeps it running. I also build AI-first development workflows that several teams now use.',
-    tags: ['Java', 'Spring Boot', 'Apigee', 'GCP', 'GKE', 'Dynatrace', 'Google ADK', 'Copilot'],
   },
   {
     period: 'Jan 2023 - Oct 2024',
@@ -16,9 +13,6 @@ const timeline = [
     company: 'Tangerine (owned by Scotiabank)',
     team: 'Account opening',
     type: 'Full-Time',
-    summary:
-      'Built client onboarding for account opening at a bank with more than 2 million clients, with Angular and TypeScript on the front end and Java/Spring Boot microservices behind it.',
-    tags: ['Angular', 'TypeScript', 'NgRx', 'Java', 'Spring Boot', 'OpenAPI'],
   },
   {
     period: 'Jun 2022 - Jan 2023',
@@ -26,15 +20,11 @@ const timeline = [
     company: 'Tangerine (owned by Scotiabank)',
     team: 'Test automation',
     type: 'Full-Time',
-    summary:
-      "Built shared TypeScript patterns for Tangerine's web and mobile test automation, and cut test-job setup from 5-15 minutes to 1-3 minutes per suite by connecting Jira to Jenkins.",
-    tags: ['TypeScript', 'Jenkins', 'Jira JQL'],
   },
   {
     period: 'May 2021 - Aug 2021',
     role: 'Digital Forensic Investigator',
     company: 'Scotiabank',
-    tags: [],
   },
 ]
 
@@ -59,7 +49,7 @@ export default function Experience() {
           <h2 className="text-4xl md:text-5xl font-serif mt-4">Professional <br />Timeline</h2>
         </div>
         <div className="space-y-0">
-          {timeline.map(({ period, role, company, team, type, current, summary, tags }, i) => (
+          {timeline.map(({ period, role, company, team, type, current }, i) => (
             <div
               key={period}
               className={`group border-t ${i === timeline.length - 1 ? 'border-b' : ''} border-border py-10 md:py-12 grid grid-cols-1 md:grid-cols-4 gap-x-8 items-baseline hover:bg-background/50 transition-colors px-4 -mx-4`}
@@ -81,16 +71,6 @@ export default function Experience() {
                   {company}
                   {team && <span className="text-muted-foreground/70"> · {team}</span>}
                 </p>
-                {summary && <p className="mt-5 max-w-2xl text-sm md:text-base leading-relaxed text-foreground/80">{summary}</p>}
-                {tags.length > 0 && (
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {tags.map((t) => (
-                      <span key={t} className="font-mono text-[10px] tracking-wide px-3 py-1.5 rounded-full border border-border text-muted-foreground">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </div>
               {type && (
                 <div className="mt-5 md:mt-0 md:text-right">

@@ -44,12 +44,13 @@
         </p>
         <div class="cta-row">
           <a class="btn primary" href="#pipeline">See the pipeline ↓</a>
-          <a class="btn ghost" href="#review">The review loop</a>
+          <a class="btn ghost" href="#film">See the renders ↓</a>
         </div>
 
         <figure class="cover">
-          <img width="1600" height="900" src="/content-factory/cover.svg" alt="Diagram: research, script, assets, render and review stages, with review notes looping back into the next render, above a grid of numbered shots" />
+          <video autoplay muted loop playsinline preload="metadata" width="1280" height="720" poster="/content-factory/film-reel.jpg" aria-label="Clips from a rendered video: the guide character walks a dark hallway of framed posts, the lights come up on a board, and the camera moves in behind him"><source src="/content-factory/film-reel.mp4" type="video/mp4" /></video>
         </figure>
+        <p class="caption">Clips from one render: the hallway, the board lighting up, and a push in on the guide.</p>
 
         <div class="stats">
           <div class="stat"><div class="n">5 stages</div><div class="t">Research → review</div></div>
@@ -81,10 +82,46 @@
       </div>
     </section>
 
+    <section id="film">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">02 - From the film</span>
+          <h2>What comes off the line.</h2>
+          <p>Every frame below comes out of the three.js renderer: one 3D room, one guide character, and the graphics staged inside the same scene.</p>
+        </div>
+        <div class="figs three">
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-hallway.jpg" alt="The guide character walking away from the camera down a dark hallway lined with framed posts" loading="lazy" /><figcaption>The guide walks a hallway of examples.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-title.jpg" alt="The title card: You've seen this video before" loading="lazy" /><figcaption>The title card, staged in the same room.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-board.jpg" alt="The guide standing in front of a lit board of posts in date order, under the heading Who said it first" loading="lazy" /><figcaption>A board of posts in date order.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-frame.jpg" alt="A framed post hanging in the dark with a date on a gold line beneath it" loading="lazy" /><figcaption>Dated evidence hangs as framed posts.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-map.jpg" alt="A dark map with a glowing gold circle drawn on it" loading="lazy" /><figcaption>Maps and graphics are part of the render.</figcaption></figure>
+          <figure class="figure"><img width="1280" height="720" src="/content-factory/still-stage.jpg" alt="The guide on a small stage under red lights with the words Who hasn't heard it" loading="lazy" /><figcaption>The guide on an open mic stage.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide">
+      <div class="wrap fade">
+        <div class="sec-head">
+          <span class="label">03 - The guide character</span>
+          <h2>One performer, built from a photo.</h2>
+          <p>The guide is a rigged 3D character built from a reference photo of me. Blender Cycles was tested for hero stills; the rigged Meshy version runs in three.js for the film, with 19 animation clips such as walking and talking.</p>
+        </div>
+        <div class="figs wide">
+          <figure class="figure"><img width="1400" height="925" src="/content-factory/guide-compare.jpg" alt="Side by side: the guide character rendered as a Blender Cycles still and as the Meshy guide in three.js" loading="lazy" /><figcaption>A Blender Cycles still beside the Meshy guide in three.js.</figcaption></figure>
+          <figure class="figure"><img width="960" height="1200" src="/content-factory/guide-portrait.jpg" alt="Close portrait render of the guide character in a black suit and tie" loading="lazy" /><figcaption>Cycles test render.</figcaption></figure>
+        </div>
+        <div class="figs" style="margin-top:18px;">
+          <figure class="figure"><img width="1600" height="745" src="/content-factory/guide-clips.jpg" alt="Four poses of the guide character: Blender walk, Meshy walk, Blender talk and Meshy talk" loading="lazy" /><figcaption>Walk and talk clips on both rigs.</figcaption></figure>
+          <figure class="figure"><img width="1400" height="947" src="/content-factory/guide-fullbody.jpg" alt="The guide character full body in a suit, and a view of the back of his head" loading="lazy" /><figcaption>Full body and the back of the head, in Cycles.</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
     <section id="pipeline">
       <div class="wrap fade">
         <div class="sec-head">
-          <span class="label">02 - The pipeline</span>
+          <span class="label">04 - The pipeline</span>
           <h2>Five stages, one loop.</h2>
           <p>Each stage hands a concrete artifact to the next: a research file, a script, assets, a render, and a board of notes.</p>
         </div>
@@ -95,13 +132,14 @@
           <div class="fstep"><span class="num">04</span><h4>Render</h4><p>A three.js renderer stages the character and shots and assembles the final cut.</p><span class="tool">three.js</span></div>
           <div class="fstep loop"><span class="num">05</span><h4>Review</h4><p>Each render publishes a numbered shot board. Notes per frame are saved and feed the next render.</p><span class="tool">shot board → next render</span></div>
         </div>
+        <figure class="figure" style="margin-top:28px;"><img width="1600" height="900" src="/content-factory/cover.svg" alt="Diagram: research, script, assets, render and review stages, with review notes looping back into the next render, above a grid of numbered shots" loading="lazy" /><figcaption>The five stages, with review notes looping back into the next render.</figcaption></figure>
       </div>
     </section>
 
     <section id="review">
       <div class="wrap fade">
         <div class="sec-head">
-          <span class="label">03 - The review loop</span>
+          <span class="label">05 - The review loop</span>
           <h2>Notes on frames, not on timestamps.</h2>
           <p>Scrubbing a video to say "the bit around 2:14" is slow and vague. Every render instead publishes a shot board with one frame per cut, numbered in order. I leave a typed or dictated note on any frame, the notes save to a shared database, and the next render picks them up.</p>
         </div>
@@ -124,7 +162,7 @@
       <div class="wrap two-col fade">
         <div>
           <div class="sec-head" style="margin-bottom:28px;">
-            <span class="label">04 - The script playbook</span>
+            <span class="label">06 - The script playbook</span>
             <h2>Rules an agent can follow.</h2>
           </div>
           <p class="muted">The scripting stage runs on a written playbook rather than a loose prompt. It came out of a first draft that was well researched but had no spine: every section was true, and you could shuffle them without breaking anything.</p>
@@ -145,7 +183,7 @@
     <section id="decisions">
       <div class="wrap fade">
         <div class="sec-head">
-          <span class="label">05 - Engineering choices</span>
+          <span class="label">07 - Engineering choices</span>
           <h2>Why it is built this way.</h2>
         </div>
         <div class="grid3">
@@ -159,7 +197,7 @@
     <section id="stack">
       <div class="wrap fade">
         <div class="sec-head">
-          <span class="label">06 - Built with</span>
+          <span class="label">08 - Built with</span>
           <h2>Tech stack.</h2>
         </div>
         <div class="stack">
@@ -191,6 +229,13 @@
         es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
       }, { threshold: 0.08 });
       document.querySelectorAll('.fade').forEach((el) => io.observe(el));
+      // Clips play only while on screen, and not at all for people who ask for less motion.
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clips = document.querySelectorAll('video[autoplay]');
+      const vo = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (still) return; if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); });
+      }, { threshold: 0.2 });
+      clips.forEach((v) => { if (still) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; } vo.observe(v); });
     </script>
   </body>
 </html>
